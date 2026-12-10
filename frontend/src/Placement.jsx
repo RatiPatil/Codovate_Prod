@@ -194,7 +194,7 @@ export function Placement({ manage = false }) {
           enabled in this stage.
         </p>
       )}
-      <nav className="placement-breadcrumb" aria-label="Preparation breadcrumb">
+      {(!showCareerPortals || manage) && <nav className="placement-breadcrumb" aria-label="Preparation breadcrumb">
         <button
           onClick={() => {
             setParams(manage ? { tab: "placement" } : {});
@@ -215,7 +215,7 @@ export function Placement({ manage = false }) {
             / <button onClick={() => go({ folder: a.id })}>{a.title}</button>
           </span>
         ))}
-      </nav>
+      </nav>}
       {section?.id === "aptitude" && !manage && !article && (
         <AptitudeLearningSummary
           items={items}

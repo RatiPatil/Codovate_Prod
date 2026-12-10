@@ -1264,6 +1264,20 @@ function Workspace({ children, title, subtitle }) {
     </div>
   );
 }
+function PlacementWorkspace() {
+  const [params] = useSearchParams();
+  const careerPortals = params.get("section") === "career-portals";
+  return (
+    <Workspace
+      title={careerPortals ? "Top Companies – Careers" : "Placement preparation"}
+      subtitle={careerPortals
+        ? "Explore official company career pages and hiring opportunities."
+        : "Explore topics, open a folder and learn at your own pace."}
+    >
+      <Guard><Placement /></Guard>
+    </Workspace>
+  );
+}
 function RoleHome({ catalog }) {
   const { admin } = useSession();
   return admin ? (
@@ -2193,14 +2207,7 @@ export default function App() {
           <Route
             path="/placement"
             element={
-              <Workspace
-                title="Placement preparation"
-                subtitle="Explore topics, open a folder and learn at your own pace."
-              >
-                <Guard>
-                  <Placement />
-                </Guard>
-              </Workspace>
+              <PlacementWorkspace />
             }
           />
           <Route path="/setup" element={<Setup />} />
