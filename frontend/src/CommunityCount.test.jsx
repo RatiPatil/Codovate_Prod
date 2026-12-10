@@ -7,7 +7,7 @@ import { CommunityCount } from "./CommunityCount";
 afterEach(cleanup);
 window.matchMedia = () => ({ matches: true });
 it("updates the public aggregate live without inventing a count", () => {
- const view=render(<CommunityCount/>);
+ const view=render(<CommunityCount temporaryLabel={null}/>);
  expect(screen.getByText("Join our learning community")).toBeTruthy();
  act(() => fake.next({exists:()=>true,data:()=>({registeredStudents:1479}),metadata:{fromCache:false}}));
  expect(screen.getByText("1,479+ registered members")).toBeTruthy();
@@ -17,8 +17,15 @@ it("updates the public aggregate live without inventing a count", () => {
  view.unmount();expect(fake.stop).toHaveBeenCalled();
 });
 it("clears failed or invalid counts", () => {
- render(<CommunityCount/>);
+ render(<CommunityCount temporaryLabel={null}/>);
  act(()=>fake.next({exists:()=>true,data:()=>({registeredStudents:-1}),metadata:{fromCache:false}}));
  expect(screen.getByText("Join our learning community")).toBeTruthy();
  act(()=>fake.fail());expect(screen.queryByText(/registered members/)).toBeNull();
+});
+it("shows the temporary homepage label without live claims or Firestore subscriptions", () => {
+ fake.next = null;
+ render(<CommunityCount/>);
+ expect(screen.getByText("10,000+ registered members")).toBeTruthy();
+ expect(screen.queryByText(/updated live|last saved count/)).toBeNull();
+ expect(fake.next).toBeNull();
 });

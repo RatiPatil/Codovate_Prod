@@ -1,7 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { doc, onSnapshot } from "firebase/firestore";
 import { db } from "./firebase";
-export function CommunityCount() {
+// Temporary owner-requested homepage label during the Firestore quota outage.
+// Set to null to restore the live aggregate. Never write this label to Firestore.
+const TEMPORARY_COMMUNITY_LABEL = "10,000+ registered members";
+export function CommunityCount({ temporaryLabel = TEMPORARY_COMMUNITY_LABEL } = {}) {
+  if (temporaryLabel) {
+    return <div className="community-count">
+      <strong>{temporaryLabel}</strong>
+      <small>Learn, practise and prepare together.</small>
+    </div>;
+  }
+  return <LiveCommunityCount />;
+}
+function LiveCommunityCount() {
   const [count, setCount] = useState(null);
   const [cached, setCached] = useState(false);
   const [displayed, setDisplayed] = useState(0);
