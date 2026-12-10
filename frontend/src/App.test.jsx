@@ -152,3 +152,17 @@ it("opens a homepage resource by clicking its heading", async () => {
   await waitFor(()=>expect(screen.getByRole("heading",{level:1})).toHaveTextContent("Hackathons"));
   expect(screen.getByRole("region",{name:"Hackathon discovery directory"})).toBeInTheDocument();
 });
+
+it.each(["/login", "/signup"])("offers Google and email without phone OTP on %s", (path) => {
+  renderAt(path);
+  expect(screen.getByRole("button", { name: "Continue with Google" })).toBeInTheDocument();
+  expect(screen.getByLabelText("Email address")).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: /phone|OTP/i })).toBeNull();
+  expect(screen.queryByText(/Continue with phone OTP/)).toBeNull();
+});
+it("redirects old phone-login bookmarks to the regular login page", async () => {
+  renderAt("/phone-login");
+  await waitFor(() => expect(screen.getByRole("heading", { name: "Welcome back." })).toBeInTheDocument());
+  expect(screen.getByLabelText("Email address")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Send OTP" })).toBeNull();
+});
