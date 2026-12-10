@@ -365,6 +365,21 @@
             },
             "version": {
               "const": "import-profile-defaults-v1"
+            },
+            "goals": {
+              "type": "array",
+              "maxItems": 6,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "Internships",
+                  "Jobs",
+                  "Hackathons",
+                  "Project collaboration",
+                  "Research",
+                  "Startups"
+                ]
+              }
             }
           },
           "additionalProperties": false

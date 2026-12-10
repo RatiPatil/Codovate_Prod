@@ -117,7 +117,7 @@ test("creates an unverified account with a unique hidden password and private pr
   assert.equal(f.calls.created[0].emailVerified, false);
   assert.equal(f.calls.created[0].phoneNumber, undefined);
   assert.ok(f.calls.created[0].password.length >= 32);
-  assert.equal(f.calls.profiles[0].name, row[0]);
+  assert.equal(f.calls.profiles[0].name, row[0].toUpperCase());
   assert.equal(f.calls.profiles[0].password, undefined);
   const g = fake();
   await importStudent(r, g);
@@ -206,4 +206,26 @@ test("live preflight fails closed on missing authorization or unreadable policy"
     }),
     /HTTP 403/,
   );
+});
+
+test("accepts the Full Students headers without inventing location", () => {
+  const plan = prepareStudents([
+    ["Name", "Email", "Contact", "Department"],
+    [
+      "Student Full Name",
+      "new@example.test",
+      "9000000001",
+      "Master of Computer Applications",
+    ],
+  ]);
+  assert.equal(plan.eligible.length, 1);
+  assert.equal(plan.eligible[0].taluka, "");
+  const p = privateProfile(plan.eligible[0], "SERVER");
+  assert.equal(p.name, "STUDENT FULL NAME");
+  assert.equal(p.careerPreferences.goals.length, 2);
+  assert.deepEqual(
+    p.careerPreferences.goals,
+    privateProfile(plan.eligible[0], "SERVER").careerPreferences.goals,
+  );
+  assert.equal(p.careerPreferences.experience, "");
 });

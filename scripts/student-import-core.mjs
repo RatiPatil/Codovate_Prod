@@ -1,5 +1,23 @@
 import { createHash, randomBytes } from "node:crypto";
 export const branchSkills = {
+  "MASTER OF COMPUTER APPLICATIONS": [
+    "Programming fundamentals",
+    "Database fundamentals",
+    "Web fundamentals",
+    "Software engineering fundamentals",
+  ],
+  "ELECTRONICS AND COMPUTER ENGINEERING": [
+    "Circuit fundamentals",
+    "Digital electronics",
+    "Programming fundamentals",
+    "Embedded systems fundamentals",
+  ],
+  "FIRST YEAR ENGINEERING": [
+    "Engineering mathematics",
+    "Engineering drawing",
+    "Programming fundamentals",
+    "Problem solving",
+  ],
   "CIVIL ENGINEERING": [
     "Engineering drawing",
     "Surveying",
@@ -72,17 +90,21 @@ export function normalizeMobile(value) {
 }
 export function prepareStudents(matrix) {
   const header = matrix[0]?.map((v) => clean(v).toLowerCase()) || [];
-  const index = {
-    name: header.indexOf("name"),
-    mobile: header.indexOf("mobile no"),
-    email: header.indexOf("email address"),
-    taluka: header.indexOf("tal"),
-    program: header.indexOf("program"),
+  const column = (names, optional = false) => {
+    const matches = header
+      .map((v, i) => (names.includes(v) ? i : -1))
+      .filter((i) => i >= 0);
+    if (matches.length > 1 || (!optional && !matches.length))
+      throw new Error("Missing or ambiguous column: " + names.join(" / "));
+    return matches[0] ?? -1;
   };
-  if (Object.values(index).some((i) => i < 0))
-    throw new Error(
-      "Required headers: Name, mobile no, email address, Tal, PROGRAM.",
-    );
+  const index = {
+    name: column(["name"]),
+    mobile: column(["mobile no", "contact"]),
+    email: column(["email address", "email"]),
+    taluka: column(["tal"], true),
+    program: column(["program", "department"]),
+  };
   const rows = matrix
     .slice(1)
     .map((r, i) => ({ r, row: i + 2 }))
@@ -170,9 +192,46 @@ export function prepareStudents(matrix) {
 }
 export const importedUid = (email) =>
   "import_" + createHash("sha256").update(email).digest("hex").slice(0, 40);
-export function privateProfile(r, timestamp) {
+export function goalDefaults(r) {
+  const technical = /COMPUTER|ELECTRONICS/.test(r.program);
+  const business = r.program === "MASTER OF BUSINESS ADMINISTRATION";
+  const pool = business
+    ? ["Internships", "Jobs", "Startups", "Project collaboration"]
+    : technical
+      ? ["Internships", "Jobs", "Hackathons", "Project collaboration"]
+      : ["Internships", "Jobs", "Research", "Project collaboration"];
+  const ranked = pool
+    .map((goal) => ({
+      goal,
+      key: createHash("sha256")
+        .update("student-goals-v1:" + r.email + ":" + goal)
+        .digest("hex"),
+    }))
+    .sort((a, b) => a.key.localeCompare(b.key));
+  const domains = business
+    ? ["Startups", "Research"]
+    : technical
+      ? [
+          "Web Development",
+          "AI/ML",
+          "Data Science",
+          "Cyber Security",
+          "Research",
+        ]
+      : ["Research", "Hackathons", "Startups"];
+  const n = createHash("sha256")
+    .update("student-domain-v1:" + r.email)
+    .digest()
+    .readUInt32BE(0);
   return {
-    name: r.name,
+    goals: ranked.slice(0, 2).map((x) => x.goal),
+    domain: domains[n % domains.length],
+  };
+}
+export function privateProfile(r, timestamp) {
+  const defaults = goalDefaults(r);
+  return {
+    name: r.name.toUpperCase(),
     email: r.email,
     mobile: r.mobile,
     taluka: r.taluka,
@@ -183,11 +242,34 @@ export function privateProfile(r, timestamp) {
     city: "",
     bio: "",
     skills: [],
-    suggestedSkills: branchSkills[r.program],
+    suggestedSkills: branchSkills[r.program].filter(
+      (_, index) =>
+        index !==
+        createHash("sha256")
+          .update("student-skills-v1:" + r.email)
+          .digest()
+          .readUInt32BE(0) %
+          branchSkills[r.program].length,
+    ),
     skillSuggestionsSource: "program_defaults_v1",
     portfolio: "",
     resumePath: "",
     resumeUrl: "",
+    careerPreferences: {
+      desiredRole: "",
+      domain: defaults.domain,
+      experience: "",
+      goals: defaults.goals,
+      seeking: [],
+      availability: "Not sure yet",
+      mode: "Remote",
+      yearOfStudy: "",
+      justStarting: true,
+    },
+    importAssignedDefaults: {
+      version: "import-profile-defaults-v1",
+      ...defaults,
+    },
     discoveryEnabled: false,
     accountStatus: "invited",
     mobileVerified: false,
@@ -206,7 +288,7 @@ export async function importStudent(r, { auth, db, timestamp }) {
   } catch (e) {
     if (e.code !== "auth/user-not-found") throw e;
   }
-  if (user && user.uid !== uid) return { status: "existing" };
+  if (user && user.uid !== uid) return { status: "existing", uid: user.uid };
   if (user && (user.disabled || user.customClaims?.admin))
     return { status: "conflict" };
   // Do not claim a phone for authentication until its owner verifies it.

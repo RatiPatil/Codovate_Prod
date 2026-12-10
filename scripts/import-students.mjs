@@ -74,9 +74,8 @@ async function main() {
     throw new Error(
       "Production import refuses emulator environment variables.",
     );
-  const { initializeApp, applicationDefault } = await import(
-    "firebase-admin/app"
-  );
+  const { initializeApp, applicationDefault } =
+    await import("firebase-admin/app");
   const { getAuth } = await import("firebase-admin/auth");
   const { getFirestore, FieldValue } = await import("firebase-admin/firestore");
   const credential = applicationDefault();
@@ -99,6 +98,10 @@ async function main() {
     partial: 0,
     failed: 0,
   };
+  let processed = 0;
+  console.log(
+    "Import started. Progress is reported every 25 eligible rows; reruns preserve existing accounts.",
+  );
   for (const r of plan.eligible) {
     try {
       const outcome = await importStudent(r, {
@@ -107,7 +110,10 @@ async function main() {
         timestamp: () => FieldValue.serverTimestamp(),
       });
       result[outcome.status]++;
-      if (["created", "recovered", "existing"].includes(outcome.status)) {
+      if (
+        ["created", "recovered", "existing"].includes(outcome.status) &&
+        (!outcome.uid || outcome.uid === importedUid(r.email))
+      ) {
         const uid = importedUid(r.email),
           account = await auth.getUser(uid);
         if (!account.disabled && !account.customClaims?.admin)
@@ -130,6 +136,16 @@ async function main() {
         }),
       );
     }
+    processed++;
+    if (processed % 25 === 0)
+      console.log(
+        JSON.stringify({
+          progress: true,
+          processed,
+          total: plan.eligible.length,
+          result,
+        }),
+      );
   }
   console.log(
     JSON.stringify({
