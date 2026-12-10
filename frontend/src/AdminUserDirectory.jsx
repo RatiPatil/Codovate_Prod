@@ -3,7 +3,24 @@ import { collection, onSnapshot } from "firebase/firestore";
 import { Search, Users } from "lucide-react";
 import { db } from "./firebase";
 import { useSession } from "./session";
-export const displayAccountId = (uid) => String(uid || "").replace(/^import_/, "");
+export const displayAccountId = (uid) =>
+  String(uid || "").replace(/^import_/, "");
+export function directoryPageNumbers(current, total) {
+  const selected = new Set();
+  for (let page = 1; page <= total; page++) {
+    if (page <= 3 || page > total - 3 || Math.abs(page - current) <= 1)
+      selected.add(page);
+  }
+  const items = [];
+  let previous = 0;
+  for (const page of selected) {
+    if (previous && page - previous === 2) items.push(previous + 1);
+    else if (previous && page - previous > 2) items.push(`gap-${previous}`);
+    items.push(page);
+    previous = page;
+  }
+  return items;
+}
 export const nameSearch = (value) =>
   String(value || "")
     .normalize("NFKD")
@@ -183,23 +200,51 @@ export function AdminUserDirectory({ selectUser }) {
           )}
           {filtered.length > 30 && (
             <div className="admin-directory-pagination">
-              <button
-                className="button secondary small"
-                disabled={current === 0}
-                onClick={() => setPage(current - 1)}
-              >
-                Previous
-              </button>
-              <span>
-                Page {current + 1} of {pages}
+              <span className="admin-directory-range" role="status">
+                Showing {current * 30 + 1}–
+                {Math.min((current + 1) * 30, filtered.length)} of{" "}
+                {filtered.length.toLocaleString("en-IN")} accounts
               </span>
-              <button
-                className="button secondary small"
-                disabled={current === pages - 1}
-                onClick={() => setPage(current + 1)}
+              <nav
+                aria-label="User directory pages"
+                className="admin-directory-page-controls"
               >
-                Next
-              </button>
+                <button
+                  className="button secondary small"
+                  disabled={current === 0}
+                  onClick={() => setPage(current - 1)}
+                >
+                  Previous
+                </button>
+                {directoryPageNumbers(current + 1, pages).map((item) =>
+                  typeof item === "number" ? (
+                    <button
+                      key={item}
+                      className={`button small admin-directory-page ${item === current + 1 ? "" : "secondary"}`}
+                      aria-label={`Go to page ${item}`}
+                      aria-current={item === current + 1 ? "page" : undefined}
+                      onClick={() => setPage(item - 1)}
+                    >
+                      {item}
+                    </button>
+                  ) : (
+                    <span
+                      key={item}
+                      className="admin-directory-ellipsis"
+                      aria-hidden="true"
+                    >
+                      …
+                    </span>
+                  ),
+                )}
+                <button
+                  className="button secondary small"
+                  disabled={current === pages - 1}
+                  onClick={() => setPage(current + 1)}
+                >
+                  Next
+                </button>
+              </nav>
             </div>
           )}
         </>

@@ -435,13 +435,45 @@
 }
 .admin-directory-pagination {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 16px;
   margin-top: 20px;
   font-size: 12px;
 }
+.admin-directory-range {
+  color: #7d8497;
+  font-variant-numeric: tabular-nums;
+}
+.admin-directory-page-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.admin-directory-page-controls .button {
+  min-height: 40px;
+}
+.admin-directory-page-controls .admin-directory-page {
+  min-width: 40px;
+  padding: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.admin-directory-page-controls [aria-current="page"] {
+  background: #5b50e6;
+  border-color: #5b50e6;
+  color: white;
+}
+.admin-directory-ellipsis {
+  padding: 0 3px;
+  color: #8991a3;
+}
 @media (max-width: 600px) {
+  .admin-directory-page-controls {
+    justify-content: flex-start;
+  }
   .admin-directory-heading {
     flex-direction: column;
   }
