@@ -3223,6 +3223,661 @@
           "format": "date-time"
         }
       }
+    },
+    "jobEmployerProfiles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uid",
+        "companyName",
+        "headline",
+        "website",
+        "location",
+        "description",
+        "logoAssetId",
+        "bannerAssetId",
+        "logoUrl",
+        "bannerUrl",
+        "complete",
+        "version",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "companyName": {
+          "type": "string",
+          "maxLength": 150,
+          "minLength": 2
+        },
+        "headline": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "website": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(https://[^\\s]+)?$"
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 2
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 6000,
+          "minLength": 20
+        },
+        "logoAssetId": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "bannerAssetId": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^(https://[^\\s]+)?$"
+        },
+        "bannerUrl": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^(https://[^\\s]+)?$"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "jobApplicantProfiles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uid",
+        "fullName",
+        "headline",
+        "location",
+        "bio",
+        "skills",
+        "portfolio",
+        "experience",
+        "education",
+        "avatarAssetId",
+        "avatarUrl",
+        "resumeId",
+        "version",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "fullName": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 2
+        },
+        "headline": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "skills": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1
+          }
+        },
+        "portfolio": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(https://[^\\s]+)?$"
+        },
+        "experience": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "education": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "avatarAssetId": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^(https://[^\\s]+)?$"
+        },
+        "resumeId": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "jobPosts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ownerId",
+        "companyName",
+        "logoUrl",
+        "title",
+        "titleSearch",
+        "location",
+        "locationSearch",
+        "mode",
+        "employmentType",
+        "experienceLevel",
+        "skills",
+        "salaryMin",
+        "salaryMax",
+        "description",
+        "responsibilities",
+        "requirements",
+        "deadline",
+        "status",
+        "closesAt",
+        "version",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "companyName": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 1
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^(https://[^\\s]+)?$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 3
+        },
+        "titleSearch": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 1
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 2
+        },
+        "locationSearch": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 1
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "Remote",
+            "On-site",
+            "Hybrid"
+          ]
+        },
+        "employmentType": {
+          "type": "string",
+          "enum": [
+            "Full-time",
+            "Part-time",
+            "Contract"
+          ]
+        },
+        "experienceLevel": {
+          "type": "string",
+          "enum": [
+            "Entry",
+            "Mid",
+            "Senior"
+          ]
+        },
+        "skills": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1
+          }
+        },
+        "salaryMin": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "salaryMax": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 12000,
+          "minLength": 30
+        },
+        "responsibilities": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "requirements": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "deadline": {
+          "type": "string",
+          "format": "date"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "published",
+            "closed",
+            "archived"
+          ]
+        },
+        "closesAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "jobApplications": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "applicantId",
+        "employerId",
+        "jobId",
+        "jobTitle",
+        "companyName",
+        "applicantName",
+        "headline",
+        "location",
+        "skills",
+        "resumeId",
+        "coverNote",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "applicantId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "employerId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "jobId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "jobTitle": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 1
+        },
+        "companyName": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 1
+        },
+        "applicantName": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "headline": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "skills": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1
+          }
+        },
+        "resumeId": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "coverNote": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "submitted",
+            "under_review",
+            "shortlisted",
+            "selected",
+            "rejected",
+            "withdrawn"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "jobResumes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ownerId",
+        "assetId",
+        "fileKey",
+        "fileName",
+        "size",
+        "contentType",
+        "createdAt"
+      ],
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "assetId": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "fileKey": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "fileName": {
+          "type": "string",
+          "maxLength": 255,
+          "minLength": 1
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5242880
+        },
+        "contentType": {
+          "const": "application/pdf"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "jobUploadAssets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ownerId",
+        "kind",
+        "key",
+        "name",
+        "size",
+        "contentType",
+        "createdAt"
+      ],
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "employerLogo",
+            "employerBanner",
+            "applicantAvatar",
+            "resume"
+          ]
+        },
+        "key": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 255,
+          "minLength": 1
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "contentType": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^(https://[^\\s]+)?$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "boundTo": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "resume"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "url"
+              ]
+            },
+            "properties": {
+              "contentType": {
+                "const": "application/pdf"
+              },
+              "size": {
+                "type": "integer",
+                "maximum": 5242880
+              }
+            }
+          },
+          "else": {
+            "required": [
+              "url"
+            ],
+            "properties": {
+              "contentType": {
+                "type": "string",
+                "enum": [
+                  "image/jpeg",
+                  "image/png",
+                  "image/webp"
+                ]
+              },
+              "size": {
+                "type": "integer",
+                "maximum": 4194304
+              }
+            }
+          }
+        }
+      ]
+    },
+    "jobBookmarks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "applicantId",
+        "jobId",
+        "title",
+        "companyName",
+        "location",
+        "mode",
+        "createdAt"
+      ],
+      "properties": {
+        "applicantId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "jobId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 1
+        },
+        "companyName": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 1
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "Remote",
+            "On-site",
+            "Hybrid"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "jobRateLimits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "windowStart",
+        "count",
+        "updatedAt"
+      ],
+      "properties": {
+        "windowStart": {
+          "type": "number",
+          "minimum": 0
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
     }
   }
 }

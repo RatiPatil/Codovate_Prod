@@ -16,6 +16,9 @@
     "test:setup": "node --test scripts/firebase-setup.test.mjs scripts/deploy-onboarding.test.mjs",
     "deploy": "node scripts/deploy-onboarding.mjs",
     "discovery:sync": "node scripts/sync-student-discovery.mjs --project=codovate-dev",
-    "projects:import": "node scripts/import-project-library.mjs --project=codovate-dev"
+    "projects:import": "node scripts/import-project-library.mjs --project=codovate-dev",
+    "jobs:setup": "npm --prefix jobs-server ci",
+    "jobs:test": "npm --prefix jobs-server test",
+    "jobs:deploy": "node scripts/deploy-jobs.mjs"
   }
 }

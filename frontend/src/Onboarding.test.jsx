@@ -56,6 +56,7 @@ function open(path = "/onboarding") {
         <Routes>
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/dashboard" element={<p>Workspace ready</p>} />
+          <Route path="/jobs/employer/settings" element={<p>Employer profile ready</p>} />
           <Route path="/profile" element={<p>Profile ready</p>} />
           <Route path="/login" element={<p>Sign-in flow active</p>} />
           <Route path="/signup" element={<p>Sign-in flow active</p>} />
@@ -186,6 +187,7 @@ it("reveals the celebration only after a successful save and completed profile s
         <Routes>
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/dashboard" element={<p>Workspace ready</p>} />
+          <Route path="/jobs/employer/settings" element={<p>Employer profile ready</p>} />
         </Routes>
       </OnboardingGate>
     </MemoryRouter>,
@@ -317,4 +319,10 @@ it("adds teammate details to onboarding and requires explicit expanded sharing",
       expect.objectContaining({ discoverable: true, shareDetails: true }),
     ),
   );
+});
+
+it("allows a jobs employer to complete their company profile without student academic onboarding", () => {
+  open("/jobs/employer/settings");
+  expect(screen.getByText("Employer profile ready")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Let’s build my profile" })).toBeNull();
 });

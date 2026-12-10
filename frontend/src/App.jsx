@@ -7,7 +7,7 @@ import { OpportunitySaveProvider, SaveOpportunityButton } from "./OpportunitySav
 import { ProfileInterests, profileInterests } from "./ProfileInterests";
 import { MobilePrivacyFields, mobileFormValues } from "./MobilePrivacy";
 import { StudyFieldAdmin } from "./StudyFieldAdmin";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import {
   Link,
   NavLink,
@@ -128,6 +128,7 @@ const categoryIcons = {
   competition: Trophy,
   hackathon: Code2,
 };
+const JobsPortal = lazy(() => import("./jobs/JobsPortal"));
 const categories = [
   "Technology",
   "Design",
@@ -140,7 +141,7 @@ const nav = [
   ["/placement", "Placement prep"],
   ["/placement?section=career-portals", "Top Companies – Careers"],
   ["/explore?type=internship", "Internships"],
-  ["/explore?type=job", "Jobs"],
+  ["/jobs", "Jobs"],
   ["/explore?type=competition", "Competitions"],
   ["/explore?type=hackathon", "Hackathons"],
 ];
@@ -195,7 +196,7 @@ function Header() {
             <Link
               key={label}
               className={
-                loc.pathname === to.split("?")[0] &&
+                (to === "/jobs" ? loc.pathname.startsWith("/jobs") : loc.pathname === to.split("?")[0]) &&
                 ["type", "section"].every(key =>
                   new URLSearchParams(loc.search).get(key) ===
                     new URLSearchParams(to.split("?")[1]).get(key))
@@ -599,6 +600,7 @@ function Explore({ catalog }) {
         <span className="eyebrow blue">EXPLORE</span>
         <h1>{typeLabel[type] || "Explore opportunities."}</h1>
         <p>Find something that fits you.</p>
+        {type === "job" && <p><Link className="button secondary" to="/jobs">Browse employer-posted jobs <ArrowRight size={15} /></Link></p>}
       </div>
       <div className="type-tabs">
         <button
@@ -1233,6 +1235,7 @@ function Workspace({ children, title, subtitle }) {
         {[
           ["/dashboard", "Overview", LayoutDashboard],
           ["/applications", "My applications", FileText],
+          ["/jobs/applicant", "Jobs workspace", BriefcaseBusiness],
           ["/saved", "Saved opportunities", Bookmark],
           ["/resume", "Résumé templates", FileText],
           ["/placement", "Placement preparation", GraduationCap],
@@ -1284,6 +1287,7 @@ function Applications() {
       title="My applications"
       subtitle="Track every application in one place."
     >
+      <p><Link className="button secondary" to="/jobs/applications">View employer-posted job applications <ArrowUpRight size={15} /></Link></p>
       {state.loading ? (
         <Loading />
       ) : state.error ? (
@@ -1342,6 +1346,7 @@ function Saved({ catalog }) {
       title="Saved opportunities"
       subtitle="Keep opportunities you like close by."
     >
+      <p><Link className="button secondary" to="/jobs/saved">View saved employer-posted jobs <ArrowUpRight size={15} /></Link></p>
       {error && <Notice>{error}</Notice>}
       {state.loading ? (
         <Loading />
@@ -2036,6 +2041,7 @@ export default function App() {
           <Route path="/onboarding" element={<Guard allowOnboarding><Onboarding /></Guard>} />
           <Route path="/" element={<Home catalog={catalog} />} />
           <Route path="/explore" element={<Explore catalog={catalog} />} />
+          <Route path="/jobs/*" element={<Suspense fallback={<Loading />}><JobsPortal /></Suspense>} />
           <Route
             path="/opportunities"
             element={<Navigate to="/explore" replace />}

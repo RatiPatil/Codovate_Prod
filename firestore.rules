@@ -941,6 +941,50 @@ service cloud.firestore {
    allow update: if admin() && validProjectReference(request.resource.data) && request.resource.data.id==id && request.resource.data.createdAt==resource.data.createdAt && changedTime();
    allow delete: if admin();
   }
+  // Jobs portal writes are performed only by authenticated server commands.
+  // These read rules do not grant employer access to the platform's users data.
+  match /jobEmployerProfiles/{uid} {
+   // Settings may include asset identifiers; public posts contain only the
+   // company projection needed by applicants.
+   allow get: if own(uid) || admin();
+   allow list: if admin();
+   allow write: if false;
+  }
+  match /jobApplicantProfiles/{uid} {
+   allow get: if own(uid) || admin();
+   allow list: if admin();
+   allow write: if false;
+  }
+  match /jobPosts/{id} {
+   // Expired published posts stay readable for application history. The server
+   // checks the closing date again inside the apply transaction.
+   allow read: if resource.data.status == 'published'
+    || (signedIn() && resource.data.ownerId == request.auth.uid) || admin();
+   allow write: if false;
+  }
+  match /jobApplications/{id} {
+   allow read: if signedIn() && (resource.data.applicantId == request.auth.uid
+    || resource.data.employerId == request.auth.uid || admin());
+   allow write: if false;
+  }
+  match /jobResumes/{id} {
+   // Private immutable file metadata. Employers obtain short-lived PDF URLs
+   // through a server command which checks the exact application association.
+   allow read: if signedIn() && (resource.data.ownerId == request.auth.uid || admin());
+   allow write: if false;
+  }
+  match /jobUploadAssets/{id} {
+   allow read, write: if false;
+  }
+  match /jobRateLimits/{uid} {
+   allow read, write: if false;
+  }
+  match /jobBookmarks/{id} {
+   // The owner can resolve their deterministic bookmark before it exists.
+   allow get: if signedIn() && id.matches(request.auth.uid + '_.*');
+   allow list: if signedIn() && resource.data.applicantId == request.auth.uid;
+   allow write: if false;
+  }
   match /{document=**} { allow read, write: if false; }
  }
 }

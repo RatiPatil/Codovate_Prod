@@ -121,6 +121,7 @@ export function OnboardingGate({ children }) {
     !sessionError &&
     needsOnboarding(profile) &&
     location.pathname !== "/onboarding" &&
+    !/^\/jobs(?:\/|$)/.test(location.pathname) &&
     !["/login", "/signup", "/phone-login"].includes(location.pathname)
   ) {
     return (
