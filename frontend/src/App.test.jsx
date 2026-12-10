@@ -141,7 +141,7 @@ describe("homepage discovery after verified snapshots expire", () => {
     fireEvent.click(document.querySelector(`.path-card.${type}`));
     await waitFor(()=>expect(screen.getByRole("heading",{level:1})).toHaveTextContent(title));
     if(type!=="hackathon") expect(screen.getByRole("heading",{name:"No matching opportunities"})).toBeInTheDocument();
-    if(type==='hackathon') expect(screen.getByRole('heading',{name:'Hackathons to explore'})).toBeInTheDocument();
+    if(type==='hackathon') expect(screen.getByRole('region',{name:'Hackathon discovery directory'})).toBeInTheDocument();
     else expect(screen.queryByRole('link',{name:'Visit Google',exact:true})).toBeNull();
   });
 });
@@ -150,5 +150,5 @@ it("opens a homepage resource by clicking its heading", async () => {
   renderAt("/");
   fireEvent.click(screen.getByRole("heading",{name:"TreeHacks",exact:true}));
   await waitFor(()=>expect(screen.getByRole("heading",{level:1})).toHaveTextContent("Hackathons"));
-  expect(screen.getByRole("heading",{name:"Hackathons to explore"})).toBeInTheDocument();
+  expect(screen.getByRole("region",{name:"Hackathon discovery directory"})).toBeInTheDocument();
 });
