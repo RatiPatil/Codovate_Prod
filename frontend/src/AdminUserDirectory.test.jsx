@@ -61,6 +61,19 @@ it("selects an exact UID for access tools", () => {
   fireEvent.click(screen.getByRole("link", { name: "Select account" }));
   expect(select).toHaveBeenCalledWith("u1");
 });
+it("displays imported IDs without the prefix while selecting the stored UID", () => {
+  const select = vi.fn();
+  render(<AdminUserDirectory selectUser={select} />);
+  emit([{ uid: "import_abc123", fullName: "Imported Student" }]);
+  expect(screen.getByText("abc123")).toBeTruthy();
+  expect(screen.queryByText("import_abc123")).toBeNull();
+  for (const value of ["abc123", "import_abc123"]) {
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value } });
+    expect(screen.getByText("Imported Student")).toBeTruthy();
+  }
+  fireEvent.click(screen.getByRole("link", { name: "Select account" }));
+  expect(select).toHaveBeenCalledWith("import_abc123");
+});
 it("clears names when listener access fails", () => {
   render(<AdminUserDirectory selectUser={() => {}} />);
   emit([{ uid: "u1", fullName: "Alice" }]);

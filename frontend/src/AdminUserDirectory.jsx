@@ -3,6 +3,7 @@ import { collection, onSnapshot } from "firebase/firestore";
 import { Search, Users } from "lucide-react";
 import { db } from "./firebase";
 import { useSession } from "./session";
+export const displayAccountId = (uid) => String(uid || "").replace(/^import_/, "");
 export const nameSearch = (value) =>
   String(value || "")
     .normalize("NFKD")
@@ -160,7 +161,7 @@ export function AdminUserDirectory({ selectUser }) {
                         <strong>{r.fullName || "Name not provided"}</strong>
                       </td>
                       <td>
-                        <code>{r.uid}</code>
+                        <code>{displayAccountId(r.uid)}</code>
                       </td>
                       <td>
                         {r.joinedAt?.toDate?.().toLocaleDateString("en-IN") ||
