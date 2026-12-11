@@ -8,12 +8,12 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { approvedAvatar } from "./discoveryData";
+import { displayAvatar } from "./discoveryData";
 import { normalizeName } from "./profileNames";
 
 export function StudentPreview({ draft, complete = false }) {
   const [failedPhoto, setFailedPhoto] = useState("");
-  const photo = approvedAvatar(draft.photoUrl);
+  const photo = displayAvatar(draft.photoUrl);
   const achievements = String(draft.achievementsText || "")
     .split(",")
     .map((value) => value.trim())

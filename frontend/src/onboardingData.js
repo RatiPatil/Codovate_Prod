@@ -53,8 +53,10 @@ export async function loadOnboardingCard(user) {
 export function onboardingDraft(profile, user) {
   const card = profile?.teammateCard || {};
   return {
+    verifiedPhotoUrl: profile?.photoUrl || "",
     photoUrl: approvedAvatar(
       Object.hasOwn(card, "photoUrl") ? card.photoUrl : user?.photoURL,
+      profile?.photoUrl,
     ),
     achievementsText: Array.isArray(card.achievements)
       ? card.achievements.join(", ")
@@ -130,7 +132,7 @@ export function onboardingInput(raw, step, complete = false, partial = false) {
       photoUrl: raw.photoUrl || "",
       achievements: raw.achievementsText || "",
       passions: raw.passions || [],
-    });
+    }, raw.verifiedPhotoUrl);
     profile.teammateCard = {
       photoUrl: card.photoUrl,
       achievements: card.achievements,
@@ -296,7 +298,7 @@ export async function saveOnboarding(
             year: values.careerPreferences.yearOfStudy,
             location: values.city,
             seeking: values.careerPreferences.seeking,
-          });
+          }, existing.photoUrl);
           tx.set(preferenceRef, {
             uid: user.uid,
             details,

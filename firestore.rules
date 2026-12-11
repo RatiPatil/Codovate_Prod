@@ -85,9 +85,21 @@ service cloud.firestore {
     && (!changed.hasAny(['importSource']) || text(d.get('importSource',''),100))
     && (!changed.hasAny(['skillSuggestionsSource']) || text(d.get('skillSuggestionsSource',''),100));
   }
+  function ownedUploadedProfilePhoto(url) {
+   let profile = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+   return profile.get('photoAssetId','') != '' && url == profile.get('photoUrl','')
+    && get(/databases/$(database)/documents/jobUploadAssets/$(profile.photoAssetId)).data.ownerId == request.auth.uid
+    && get(/databases/$(database)/documents/jobUploadAssets/$(profile.photoAssetId)).data.kind == 'profileAvatar'
+    && get(/databases/$(database)/documents/jobUploadAssets/$(profile.photoAssetId)).data.url == url;
+  }
+  function validStudentPhoto(url) {
+   return text(url,500) && (url == ''
+    || url.matches('https://(avatars[.]githubusercontent[.]com|lh3[.]googleusercontent[.]com)/.*')
+    || ownedUploadedProfilePhoto(url));
+  }
   function validTeammateCard(c) {
    return c is map && c.keys().hasOnly(['photoUrl','achievements','passions'])
-    && text(c.photoUrl,500) && (c.photoUrl=='' || c.photoUrl.matches('https://(avatars[.]githubusercontent[.]com|lh3[.]googleusercontent[.]com)/.*'))
+    && validStudentPhoto(c.photoUrl)
     && validSkills(c.achievements) && c.achievements.size()<=6
     && c.passions is list && c.passions.size()<=6 && c.passions.toSet().size()==c.passions.size()
     && c.passions.hasOnly(['AI Products','Hackathons','Open Source','Research','Entrepreneurship','Community Projects']);
@@ -125,6 +137,11 @@ service cloud.firestore {
     && (!request.resource.data.keys().hasAny(['onboarding']) || request.resource.data.onboarding.status=='in-progress')
     && request.resource.data.createdAt == request.time && changedTime();
    allow update: if own(uid) && validProfile(request.resource.data) && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['onboarding']) || onboardingTransition())
+    // Once a server-managed résumé is saved, its source fields are managed by
+    // the same server transaction as resumeId/provider/version. Legacy owners
+    // without a provider may continue using their existing résumé editor.
+    && (resource.data.get('resumeProvider','') == ''
+      || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['resumePath','resumeUrl']))
     && request.resource.data.get('accountStatus','') == resource.data.get('accountStatus','')
     && request.resource.data.get('importSource','') == resource.data.get('importSource','')
     && request.resource.data.get('skillSuggestionsSource','') == resource.data.get('skillSuggestionsSource','')
@@ -561,7 +578,7 @@ service cloud.firestore {
     && text(d.desiredRole,100) && text(d.college,180) && text(d.get('degree',''),100) && text(d.get('fieldOfStudy',''),180) && text(d.year,40) && text(d.location,100)
     && d.domain in ['','Web Development','AI/ML','Data Science','Cyber Security','Startups','Research','Hackathons','Other']
     && d.experience in ['','Beginner','Intermediate','Advanced']
-    && text(d.photoUrl,500) && (d.photoUrl=='' || d.photoUrl.matches('https://(avatars[.]githubusercontent[.]com|lh3[.]googleusercontent[.]com)/.*'))
+    && validStudentPhoto(d.photoUrl)
     && validSkills(d.achievements) && d.achievements.size()<=6
     && d.seeking is list && d.seeking.size()<=6 && d.seeking.toSet().size()==d.seeking.size()
     && d.seeking.hasOnly(['Hackathon Teammates','Project Collaborators','Startup Co-founders','Research Partners'])

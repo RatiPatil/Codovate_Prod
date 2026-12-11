@@ -64,11 +64,15 @@ export async function applyToOpportunity(
   if (
     !profile?.name ||
     !profile?.college ||
-    !(profile?.resumePath || profile?.resumeUrl)
+    !(profile?.resumeId || profile?.resumePath || profile?.resumeUrl)
   )
     throw new Error(
       "Complete your name, college and résumé in your profile first.",
     );
+  if (profile.resumeId) {
+    const { jobsCommand } = await import("./jobs/jobsApi");
+    return jobsCommand("applyPlatformOpportunity", { opportunityId: opportunity.id, coverNote });
+  }
   const resumeUrl = httpsLink(profile.resumeUrl || "");
   const ref = doc(db, "applications", user.uid + "_" + opportunity.id);
   await runTransaction(db, async (transaction) => {

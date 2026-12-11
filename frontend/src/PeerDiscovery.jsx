@@ -15,7 +15,7 @@ import { doc, onSnapshot } from "firebase/firestore";
 import { db } from "./firebase";
 import { useTeamFeed, connectMember } from "./teamHubData";
 import {
-  approvedAvatar,
+  displayAvatar,
   discoveryDraft,
   suggestionReasons,
   domains,
@@ -30,7 +30,7 @@ import {
 } from "./discoveryData";
 function PeerAvatar({ name, photoUrl }) {
   const [failed, setFailed] = useState("");
-  const url = approvedAvatar(photoUrl);
+  const url = displayAvatar(photoUrl);
   return url && failed !== url ? (
     <img
       src={url}

@@ -31,13 +31,15 @@ Deployments and live credentials are not part of unit tests.
 
 `jobsCommand` is a Firebase callable receiving `{action, ...values}`. Supported
 actions: `saveEmployerProfile`, `saveApplicantProfile`, `saveJob`, `archiveJob`,
-`saveJobBookmark`, `apply`, `reviewApplication`, `withdrawApplication`.
+`saveJobBookmark`, `apply`, `reviewApplication`, `withdrawApplication`,
+`saveProfileMedia`, `savePlatformResume`, `applyPlatformOpportunity`.
 Every action verifies the current account, token revocation and a per-user
 30-request/minute rate limit, then validates a strict Zod object. Mutation tests
 exercise the actual transaction service. Updates must include the current
 `expectedVersion`; stale edits fail instead of silently overwriting another tab.
 
-Upload routes: `employerLogo`, `employerBanner`, `applicantAvatar` (one image,
+Upload routes: `employerLogo`, `employerBanner`, `applicantAvatar`,
+`profileAvatar`, `profileBanner` (one image,
 4 MB), `resume` (one private PDF, 5 MB). Send a current Firebase ID token in an
 Authorization Bearer header. UploadThing verifies callback signatures. The PDF
 callback verifies `%PDF-` file magic before writing trusted upload metadata.
@@ -58,6 +60,26 @@ only to its owner, or the employer on that exact non-withdrawn application. No
 private file URL is persisted in public records. Shared, already-issued signed
 URLs remain usable for their short TTL; storage access is not instantaneously
 revocable during that window.
+
+The main My profile page uses `saveProfileMedia` for owned uploaded avatar/banner
+changes. Omitted media fields preserve existing assets, including legacy Google
+photos; an explicit empty asset key removes the selected image. Photo changes
+preserve teammate achievements/interests and update only existing discovery
+details where sharing is enabled. Canonical discovery preferences take precedence
+over legacy imported profile flags. This operation does not publish missing cards
+or reactivate profiles that opted out. Optimistic `expectedMediaVersion` prevents
+stale tabs from overwriting media changes.
+
+`savePlatformResume` saves either a new owned private PDF asset or a validated
+HTTPS résumé link into `users/{uid}`, with `expectedResumeVersion` protection.
+PDF saves create immutable private `jobResumes` metadata and bind the upload in
+the same transaction; neither a public PDF URL nor file key goes into the user
+profile. `applyPlatformOpportunity` lets existing internal opportunities snapshot
+the current owned private résumé without weakening browser Firestore rules.
+Those application downloads use `applicationSource: "platform"` and the exact
+legacy application ID. The server checks the reviewer's current Firebase admin
+claim and résumé/applicant association. Client-supplied administrator flags are
+rejected, and jobs employer access does not grant platform reviewer access.
 
 ## Verification
 

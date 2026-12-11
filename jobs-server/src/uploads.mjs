@@ -36,6 +36,8 @@ export function makeUploadsApp({ token, db, verifyToken, rateLimit, callbackUrl,
     .onUploadComplete(async ({ metadata, file }) => {
       // This callback is authenticated by the UploadThing adapter's signature check.
       // Never persist or return a public URL for a private résumé.
+      if (metadata.kind !== kind || typeof metadata.uid !== "string" || !metadata.uid || metadata.uid.length > 128 || metadata.uid.includes("/"))
+        throw new UploadThingError({ code: "BAD_REQUEST", message: "Upload metadata does not match the selected route." });
       if (kind === "resume") {
         try {
           const signed = await api.generateSignedURL(file.key, { expiresIn: 120 });
@@ -65,6 +67,7 @@ export function makeUploadsApp({ token, db, verifyToken, rateLimit, callbackUrl,
   const router = {
     employerLogo: route("employerLogo"), employerBanner: route("employerBanner"),
     applicantAvatar: route("applicantAvatar"), resume: route("resume"),
+    profileAvatar: route("profileAvatar"), profileBanner: route("profileBanner"),
   };
   const app = express();
   app.disable("x-powered-by");

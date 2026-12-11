@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { authorizeResumeDownload, executeJobsCommand, validateCommand } from "../src/core.mjs";
+import { authorizeResumeDownload, executeJobsCommand, validateCommand, validateResumeDownloadRequest } from "../src/core.mjs";
 
 const now = new Date("2026-12-10T12:00:00Z");
 const employer = { companyName: "Codovate Labs", headline: "Student opportunities", website: "https://codovate.in", location: "Pune", description: "We build useful student career products." };
@@ -146,6 +146,102 @@ test("bookmarks are private deterministic snapshots and removable after archival
   await f.run("employer", { action: "archiveJob", jobId: f.jobId, expectedVersion: 1 });
   await f.run("student", { action: "saveJobBookmark", jobId: f.jobId, saved: false });
   assert.equal(f.db.records.has(`jobBookmarks/student_${f.jobId}`), false);
+});
+
+function platformFixture() {
+  const f = fixture();
+  f.db.records.set("users/student", { name: "STUDENT PATIL", college: "SVERI", teammateCard: { photoUrl: "https://legacy.example/avatar.png", achievements: ["Research"], passions: ["Open Source"] } });
+  f.db.records.set("jobUploadAssets/profile-photo.png", { ownerId: "student", kind: "profileAvatar", url: "https://images.example/photo.png" });
+  f.db.records.set("jobUploadAssets/profile-banner.png", { ownerId: "student", kind: "profileBanner", url: "https://images.example/banner.png" });
+  f.db.records.set("jobUploadAssets/platform-resume.pdf", { ownerId: "student", kind: "resume", key: "private-platform-file.pdf", name: "platform.pdf", contentType: "application/pdf", size: 600 });
+  return f;
+}
+test("main profile banner-only edits preserve a legacy photo and all other private fields", async () => {
+  const f = platformFixture();
+  const result = await f.run("student", { action: "saveProfileMedia", bannerAssetId: "profile-banner.png", expectedMediaVersion: 0 });
+  const user = f.db.records.get("users/student");
+  assert.equal(result.photoUrl, "https://legacy.example/avatar.png");
+  assert.equal(user.teammateCard.photoUrl, "https://legacy.example/avatar.png");
+  assert.deepEqual(user.teammateCard.achievements, ["Research"]);
+  assert.equal(user.bannerUrl, "https://images.example/banner.png");
+  assert.equal(user.name, "STUDENT PATIL");
+  assert.equal(user.mediaVersion, 1);
+  assert.equal(f.db.records.has("memberProfiles/student"), false);
+  await assert.rejects(f.run("student", { action: "saveProfileMedia", bannerAssetId: "", expectedMediaVersion: 0 }), errorCode("aborted"));
+});
+test("main profile photo syncing honors sharing, opt-out and existing public records", async () => {
+  const f = platformFixture();
+  f.db.records.get("users/student").discoveryEnabled = false;
+  f.db.records.set("discoveryPreferences/student", { shareDetails: true, discoverable: true, details: { photoUrl: "old", passions: ["Research"] } });
+  f.db.records.set("memberProfiles/student", { name: "STUDENT PATIL", details: { photoUrl: "old", achievements: ["Research"] } });
+  await f.run("student", { action: "saveProfileMedia", photoAssetId: "profile-photo.png" });
+  assert.equal(f.db.records.get("discoveryPreferences/student").details.photoUrl, "https://images.example/photo.png");
+  assert.equal(f.db.records.get("memberProfiles/student").details.photoUrl, "https://images.example/photo.png");
+  assert.deepEqual(f.db.records.get("memberProfiles/student").details.achievements, ["Research"]);
+  f.db.records.get("discoveryPreferences/student").discoverable = false;
+  await f.run("student", { action: "saveProfileMedia", photoAssetId: "", expectedMediaVersion: 1 });
+  assert.equal(f.db.records.get("users/student").teammateCard.photoUrl, "");
+  assert.equal(f.db.records.get("memberProfiles/student").details.photoUrl, "https://images.example/photo.png");
+});
+test("main profile never creates public discovery documents or changes hidden details", async () => {
+  const f = platformFixture();
+  f.db.records.set("discoveryPreferences/student", { shareDetails: false, details: { photoUrl: "private-choice" } });
+  await f.run("student", { action: "saveProfileMedia", photoAssetId: "profile-photo.png" });
+  assert.equal(f.db.records.get("discoveryPreferences/student").details.photoUrl, "private-choice");
+  assert.equal(f.db.records.has("memberProfiles/student"), false);
+  f.db.records.get("jobUploadAssets/profile-photo.png").ownerId = "other";
+  await assert.rejects(f.run("student", { action: "saveProfileMedia", photoAssetId: "profile-photo.png", expectedMediaVersion: 1 }), errorCode("permission-denied"));
+  assert.throws(() => validateCommand({ action: "saveProfileMedia", expectedMediaVersion: 1 }), errorCode("invalid-argument"));
+});
+test("platform PDF saving binds one private immutable version without URLs", async () => {
+  const f = platformFixture();
+  const result = await f.run("student", { action: "savePlatformResume", resumeAssetId: "platform-resume.pdf", expectedResumeVersion: 0 });
+  const user = f.db.records.get("users/student");
+  assert.equal(user.resumeProvider, "uploadthing");
+  assert.equal(user.resumeUrl, ""); assert.equal(user.resumePath, "");
+  assert.equal(user.resumeId, result.resumeId);
+  assert.equal(f.db.records.get(`jobResumes/${result.resumeId}`).fileKey, "private-platform-file.pdf");
+  assert.equal(f.db.records.get("jobUploadAssets/platform-resume.pdf").boundTo, result.resumeId);
+  assert.equal(user.name, "STUDENT PATIL");
+  await assert.rejects(f.run("student", { action: "savePlatformResume", resumeUrl: "https://example.com/resume.pdf", expectedResumeVersion: 0 }), errorCode("aborted"));
+  await f.run("student", { action: "savePlatformResume", resumeUrl: "https://example.com/resume.pdf", expectedResumeVersion: 1 });
+  assert.equal(f.db.records.get("users/student").resumeId, "");
+  assert.equal(f.db.records.get(`jobResumes/${result.resumeId}`).fileKey, "private-platform-file.pdf");
+});
+test("platform resume validation rejects foreign uploads and ambiguous PDF/link saves", async () => {
+  const f = platformFixture();
+  f.db.records.get("jobUploadAssets/platform-resume.pdf").ownerId = "other";
+  const count = f.db.records.size;
+  await assert.rejects(f.run("student", { action: "savePlatformResume", resumeAssetId: "platform-resume.pdf" }), errorCode("permission-denied"));
+  assert.equal(f.db.records.size, count);
+  assert.throws(() => validateCommand({ action: "savePlatformResume", resumeAssetId: "platform-resume.pdf", resumeUrl: "https://example.com/resume.pdf" }), errorCode("invalid-argument"));
+  assert.throws(() => validateCommand({ action: "savePlatformResume", resumeUrl: "javascript:alert(1)" }), errorCode("invalid-argument"));
+});
+test("legacy opportunity applications snapshot only the current owned private resume", async () => {
+  const f = platformFixture();
+  const saved = await f.run("student", { action: "savePlatformResume", resumeAssetId: "platform-resume.pdf" });
+  f.db.records.set("opportunities/platform-job", { title: "Student developer", organization: "Company", status: "published", closesAt: new Date("2027-01-31") });
+  const application = await f.run("student", { action: "applyPlatformOpportunity", opportunityId: "platform-job", coverNote: "Interested" });
+  const snapshot = f.db.records.get(`applications/${application.id}`);
+  assert.equal(snapshot.resumeId, saved.resumeId); assert.equal(snapshot.resumeProvider, "uploadthing");
+  assert.equal(snapshot.resumeUrl, ""); assert.equal(snapshot.resumePath, "");
+  assert.equal(snapshot.studentName, "STUDENT PATIL"); assert.equal(snapshot.college, "SVERI");
+  await assert.rejects(f.run("student", { action: "applyPlatformOpportunity", opportunityId: "platform-job" }), errorCode("already-exists"));
+  await f.run("student", { action: "savePlatformResume", resumeUrl: "https://example.com/new-resume.pdf", expectedResumeVersion: 1 });
+  assert.equal(f.db.records.get(`applications/${application.id}`).resumeId, saved.resumeId);
+  await assert.rejects(f.run("student", { action: "applyPlatformOpportunity", opportunityId: "official-external-link" }), errorCode("failed-precondition"));
+});
+test("platform resume downloads require trusted admin status AND exact application association", async () => {
+  const f = platformFixture();
+  const saved = await f.run("student", { action: "savePlatformResume", resumeAssetId: "platform-resume.pdf" });
+  f.db.records.set("applications/student_platform-job", { studentId: "student", resumeId: saved.resumeId, resumeProvider: "uploadthing" });
+  const request = { db: f.db, uid: "reviewer", resumeId: saved.resumeId, applicationId: "student_platform-job", applicationSource: "platform" };
+  await assert.rejects(authorizeResumeDownload(request), errorCode("permission-denied"));
+  assert.equal(await authorizeResumeDownload({ ...request, isPlatformAdmin: true }), "private-platform-file.pdf");
+  await assert.rejects(authorizeResumeDownload({ ...request, isPlatformAdmin: true, applicationId: "someone-else" }), errorCode("permission-denied"));
+  await assert.rejects(authorizeResumeDownload({ ...request, isPlatformAdmin: true, applicationSource: "jobs" }), errorCode("permission-denied"));
+  assert.equal(await authorizeResumeDownload({ db: f.db, uid: "student", resumeId: saved.resumeId }), "private-platform-file.pdf");
+  assert.throws(() => validateResumeDownloadRequest({ resumeId: saved.resumeId, applicationSource: "platform", isPlatformAdmin: true }), errorCode("invalid-argument"));
 });
 
 test("malformed HTTPS URLs are validation errors instead of uncaught URL exceptions", () => {

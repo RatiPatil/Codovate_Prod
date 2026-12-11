@@ -383,9 +383,78 @@
             }
           },
           "additionalProperties": false
+        },
+        "photoAssetId": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(https://[^\\s]+)?$"
+        },
+        "bannerAssetId": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "bannerUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(https://[^\\s]+)?$"
+        },
+        "mediaVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "resumeId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "resumeProvider": {
+          "type": "string",
+          "enum": [
+            "uploadthing",
+            "link"
+          ]
+        },
+        "resumeVersion": {
+          "type": "integer",
+          "minimum": 1
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "resumeProvider": {
+                "const": "uploadthing"
+              }
+            },
+            "required": [
+              "resumeProvider"
+            ]
+          },
+          "then": {
+            "required": [
+              "resumeId",
+              "resumeUrl"
+            ],
+            "properties": {
+              "resumeId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "resumePath": {
+                "const": ""
+              },
+              "resumeUrl": {
+                "const": ""
+              }
+            }
+          }
+        }
+      ]
     },
     "opportunities": {
       "type": "object",
@@ -608,6 +677,17 @@
               "maxLength": 500
             }
           ]
+        },
+        "resumeId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "resumeProvider": {
+          "type": "string",
+          "enum": [
+            "uploadthing",
+            "link"
+          ]
         }
       },
       "additionalProperties": false,
@@ -628,6 +708,60 @@
             "resumeUrl": {
               "type": "string",
               "minLength": 1
+            }
+          }
+        },
+        {
+          "required": [
+            "resumeId",
+            "resumeProvider",
+            "resumeUrl"
+          ],
+          "properties": {
+            "resumeId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "resumeProvider": {
+              "const": "uploadthing"
+            },
+            "resumePath": {
+              "const": ""
+            },
+            "resumeUrl": {
+              "const": ""
+            }
+          }
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "resumeProvider": {
+                "const": "uploadthing"
+              }
+            },
+            "required": [
+              "resumeProvider"
+            ]
+          },
+          "then": {
+            "required": [
+              "resumeId",
+              "resumeUrl"
+            ],
+            "properties": {
+              "resumeId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "resumePath": {
+                "const": ""
+              },
+              "resumeUrl": {
+                "const": ""
+              }
             }
           }
         }
@@ -2153,7 +2287,7 @@
         "photoUrl": {
           "type": "string",
           "maxLength": 500,
-          "pattern": "^$|^https://(avatars[.]githubusercontent[.]com|lh3[.]googleusercontent[.]com)/.*$"
+          "pattern": "^$|^https://(avatars[.]githubusercontent[.]com|lh3[.]googleusercontent[.]com|[A-Za-z0-9-]+[.]ufs[.]sh|utfs[.]io)/.*$"
         },
         "achievements": {
           "type": "array",
@@ -2681,7 +2815,7 @@
         "photoUrl": {
           "type": "string",
           "maxLength": 500,
-          "pattern": "^$|^https://(avatars[.]githubusercontent[.]com|lh3[.]googleusercontent[.]com)/.*$"
+          "pattern": "^$|^https://(avatars[.]githubusercontent[.]com|lh3[.]googleusercontent[.]com|[A-Za-z0-9-]+[.]ufs[.]sh|utfs[.]io)/.*$"
         },
         "achievements": {
           "type": "array",
@@ -3718,7 +3852,9 @@
             "employerLogo",
             "employerBanner",
             "applicantAvatar",
-            "resume"
+            "resume",
+            "profileAvatar",
+            "profileBanner"
           ]
         },
         "key": {

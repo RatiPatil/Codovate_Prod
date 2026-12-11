@@ -42,22 +42,23 @@ export const emptyDetails = {
   seeking: [],
   passions: [],
 };
-export function approvedAvatar(value) {
+export function displayAvatar(value) {
   try {
     const url = new URL(String(value || ""));
-    return url.protocol === "https:" &&
-      !url.username &&
-      !url.password &&
-      !url.port &&
-      ["avatars.githubusercontent.com", "lh3.googleusercontent.com"].includes(
-        url.hostname,
-      ) &&
-      url.href.length <= 500
-      ? url.href
-      : "";
-  } catch {
-    return "";
-  }
+    const host = url.hostname;
+    const supported = ["avatars.githubusercontent.com", "lh3.googleusercontent.com", "utfs.io"].includes(host)
+      || host.endsWith(".utfs.io") || host.endsWith(".ufs.sh");
+    return url.protocol === "https:" && !url.username && !url.password && !url.port && supported && url.href.length <= 500 ? url.href : "";
+  } catch { return ""; }
+}
+export function approvedAvatar(value, verifiedPhotoUrl = "") {
+  const photo = displayAvatar(value);
+  if (!photo) return "";
+  const host = new URL(photo).hostname;
+  if (["avatars.githubusercontent.com", "lh3.googleusercontent.com"].includes(host)) return photo;
+  // Uploaded input must be the photo already saved by the authenticated server.
+  // Firestore rules independently verify its owned UploadThing asset record.
+  return photo === verifiedPhotoUrl ? photo : "";
 }
 export function discoveryDraft(profile, user, saved) {
   const p = profile?.careerPreferences || {},
@@ -74,6 +75,7 @@ export function discoveryDraft(profile, user, saved) {
     seeking: p.seeking || [],
     photoUrl: approvedAvatar(
       Object.hasOwn(card, "photoUrl") ? card.photoUrl : user?.photoURL,
+      profile?.photoUrl,
     ),
     achievements: card.achievements || [],
     passions: card.passions || [],
@@ -83,7 +85,7 @@ export function discoveryDraft(profile, user, saved) {
     ),
   };
 }
-export function discoveryDetails(raw) {
+export function discoveryDetails(raw, verifiedPhotoUrl = "") {
   const d = { ...emptyDetails, ...raw };
   for (const [key, max] of Object.entries({
     desiredRole: 100,
@@ -123,10 +125,10 @@ export function discoveryDetails(raw) {
   )
     throw new Error("Choose the listed collaboration goals and interests.");
   if (d.photoUrl) {
-    const photo = approvedAvatar(d.photoUrl);
+    const photo = approvedAvatar(d.photoUrl, verifiedPhotoUrl);
     if (!photo)
       throw new Error(
-        "Use a Google or GitHub avatar link, or leave the photo blank.",
+        "Use your saved profile photo, a Google or GitHub avatar, or leave the photo blank.",
       );
     d.photoUrl = photo;
   }
@@ -135,7 +137,7 @@ export function discoveryDetails(raw) {
   );
 }
 export async function saveDiscovery(user, profile, raw, shareDetails) {
-  const details = discoveryDetails(raw),
+  const details = discoveryDetails(raw, profile?.photoUrl),
     base = validatedPublicProfile(user, profile);
   await runTransaction(db, async (tx) => {
     const ref = doc(db, "discoveryPreferences", user.uid),
@@ -359,6 +361,7 @@ export async function ensureDefaultDiscovery(user, profile) {
     if (pref.data()?.discoverable === false || member.exists()) return;
     const details = discoveryDetails(
       discoveryDraft(profile, user, pref.data()?.details),
+      profile?.photoUrl,
     );
     const shareDetails = pref.exists() ? pref.data().shareDetails : true;
     tx.set(prefRef, {

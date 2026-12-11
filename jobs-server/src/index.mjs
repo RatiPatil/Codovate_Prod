@@ -4,7 +4,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import { onCall, onRequest, HttpsError } from "firebase-functions/v2/https";
 import { defineSecret, defineString } from "firebase-functions/params";
 import { UTApi } from "uploadthing/server";
-import { authorizeResumeDownload, executeJobsCommand, JobsError } from "./core.mjs";
+import { authorizeResumeDownload, executeJobsCommand, JobsError, validateResumeDownloadRequest } from "./core.mjs";
 import { makeUploadsApp } from "./uploads.mjs";
 
 const app = getApps()[0] || initializeApp();
@@ -32,7 +32,7 @@ async function actor(request) {
   if (typeof bearer !== "string" || !bearer.startsWith("Bearer ")) throw new HttpsError("unauthenticated", "Sign in again to continue.");
   await auth.verifyIdToken(bearer.slice(7), true);
   await rateLimit(account.uid);
-  return account.uid;
+  return { uid: account.uid, isPlatformAdmin: account.customClaims?.admin === true };
 }
 function safeError(error) {
   if (error instanceof HttpsError) return error;
@@ -43,13 +43,13 @@ function safeError(error) {
   return new HttpsError("internal", "The jobs service could not complete this request. Please retry.");
 }
 export const jobsCommand = onCall(options, async (request) => {
-  try { return await executeJobsCommand({ db, uid: await actor(request), data: request.data }); }
+  try { return await executeJobsCommand({ db, uid: (await actor(request)).uid, data: request.data }); }
   catch (error) { throw safeError(error); }
 });
 export const jobsResumeDownload = onCall({ ...options, secrets: [uploadToken] }, async (request) => {
   try {
-    const uid = await actor(request);
-    const key = await authorizeResumeDownload({ db, uid, resumeId: request.data?.resumeId, applicationId: request.data?.applicationId });
+    const identity = await actor(request);
+    const key = await authorizeResumeDownload({ db, ...identity, ...validateResumeDownloadRequest(request.data) });
     const signed = await new UTApi({ token: uploadToken.value() }).generateSignedURL(key, { expiresIn: 120 });
     return { url: signed.ufsUrl, expiresIn: 120 };
   } catch (error) { throw safeError(error); }

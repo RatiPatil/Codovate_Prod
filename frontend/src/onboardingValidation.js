@@ -99,9 +99,9 @@ export function onboardingFieldErrors(raw, step, partial = false) {
       errors["preferences.yearOfStudy"] = "Choose your study stage.";
   }
   if (step >= 3) {
-    if (raw.photoUrl && !approvedAvatar(raw.photoUrl))
+    if (raw.photoUrl && !approvedAvatar(raw.photoUrl, raw.verifiedPhotoUrl))
       errors.photoUrl =
-        "Use a valid Google or GitHub avatar link, or leave it blank to use initials.";
+        "Use your saved profile photo or a valid Google or GitHub avatar, or leave it blank to use initials.";
     const achievements = String(raw.achievementsText || "")
       .split(",")
       .map((value) => value.trim())

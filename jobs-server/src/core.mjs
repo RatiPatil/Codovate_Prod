@@ -8,7 +8,8 @@ const fail = (code, message) => { throw new JobsError(code, message); };
 const text = (max, min = 0) => z.string().trim().min(min).max(max);
 const id = text(128, 1).regex(/^[A-Za-z0-9_-]+$/);
 const applicationId = text(300, 1).regex(/^[^/\u0000-\u001f]+$/);
-const assetId = z.string().trim().max(512).regex(/^[A-Za-z0-9._~-]*$/).default("");
+const assetKey = z.string().trim().max(512).regex(/^[A-Za-z0-9._~-]*$/);
+const assetId = assetKey.default("");
 const optionalUrl = z.union([z.literal(""), z.url().max(500).refine((value) => { try { return new URL(value).protocol === "https:"; } catch { return false; } }, "Use an HTTPS URL.")]).default("");
 const skills = z.array(text(60, 1)).max(20).transform((list) => [...new Set(list)]);
 const version = z.number().int().min(0).optional();
@@ -37,12 +38,22 @@ const actionSchemas = {
   reviewApplication: z.object({ action: z.literal("reviewApplication"), applicationId, status: z.enum(["under_review", "shortlisted", "selected", "rejected"]) }).strict(),
   withdrawApplication: z.object({ action: z.literal("withdrawApplication"), applicationId }).strict(),
   saveJobBookmark: z.object({ action: z.literal("saveJobBookmark"), jobId: id, saved: z.boolean() }).strict(),
+  saveProfileMedia: z.object({ action: z.literal("saveProfileMedia"), photoAssetId: assetKey.optional(), bannerAssetId: assetKey.optional(), expectedMediaVersion: version }).strict()
+    .refine((value) => value.photoAssetId !== undefined || value.bannerAssetId !== undefined, { message: "Choose a photo or banner change before saving." }),
+  savePlatformResume: z.object({ action: z.literal("savePlatformResume"), resumeAssetId: assetId, resumeUrl: optionalUrl, expectedResumeVersion: version }).strict()
+    .refine((value) => Boolean(value.resumeAssetId) !== Boolean(value.resumeUrl), { message: "Choose either a newly uploaded PDF or an HTTPS résumé link." }),
+  applyPlatformOpportunity: z.object({ action: z.literal("applyPlatformOpportunity"), opportunityId: id, coverNote: text(2000).default("") }).strict(),
 };
 export function validateCommand(data) {
   const schema = actionSchemas[data?.action];
   if (!schema) fail("invalid-argument", "Unknown jobs action.");
   const result = schema.safeParse(data);
   if (!result.success) fail("invalid-argument", result.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).slice(0, 6).join("; "));
+  return result.data;
+}
+export function validateResumeDownloadRequest(data) {
+  const result = z.object({ resumeId: id, applicationId: applicationId.optional(), applicationSource: z.enum(["jobs", "platform"]).optional() }).strict().safeParse(data);
+  if (!result.success) fail("invalid-argument", "Choose a valid résumé and application reference.");
   return result.data;
 }
 export const normalizeSearch = (value) => String(value || "").normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en-IN");
@@ -52,6 +63,16 @@ function requireVersion(before, expected) {
 }
 function requireOwner(record, uid, message = "You do not have access to this record.") {
   if (!record || record.ownerId !== uid) fail("permission-denied", message);
+}
+function requireProfileFieldVersion(profile, field, expected) {
+  if (!profile) fail("failed-precondition", "Your profile is unavailable. Reload My profile and retry.");
+  if ((profile[field] || 0) !== (expected ?? 0)) fail("aborted", "This profile changed in another tab. Reload it before saving.");
+}
+function assertResumeAsset(asset, uid) {
+  requireOwner(asset, uid, "Choose a résumé uploaded to your account.");
+  if (asset.kind !== "resume" || asset.contentType !== "application/pdf" || asset.size < 1 || asset.size > 5 * 1024 * 1024)
+    fail("invalid-argument", "Choose a valid PDF résumé up to 5 MB.");
+  if (asset.boundTo) fail("already-exists", "This upload is already saved. Upload a new PDF to create another résumé version.");
 }
 function dateMillis(value) { return value?.toMillis?.() ?? new Date(value).getTime(); }
 function imageAsset(snapshot, uid, kind, priorAssetId = "") {
@@ -71,6 +92,69 @@ export async function executeJobsCommand({ db, uid, data, now = new Date(), newI
   const command = validateCommand(data);
   const { action } = command;
   const txRun = (fn) => db.runTransaction(fn);
+  if (action === "saveProfileMedia") {
+    const ref = db.doc(`users/${uid}`), prefsRef = db.doc(`discoveryPreferences/${uid}`), memberRef = db.doc(`memberProfiles/${uid}`);
+    const images = photoRefs(db, command, [["photoAssetId", "profileAvatar"], ["bannerAssetId", "profileBanner"]]);
+    return txRun(async (tx) => {
+      const [userSnap, prefsSnap, memberSnap, ...imageSnapshots] = await Promise.all([
+        tx.get(ref), tx.get(prefsRef), tx.get(memberRef), ...images.map((image) => tx.get(image.ref)),
+      ]);
+      const user = userSnap.data(), prefs = prefsSnap.data(), member = memberSnap.data();
+      requireProfileFieldVersion(user, "mediaVersion", command.expectedMediaVersion);
+      const urls = Object.fromEntries(images.map((image, index) => [image.field === "photoAssetId" ? "photoUrl" : "bannerUrl", imageAsset(imageSnapshots[index], uid, image.kind)]));
+      const photoChanged = command.photoAssetId !== undefined, bannerChanged = command.bannerAssetId !== undefined;
+      const photoUrl = photoChanged ? (urls.photoUrl || "") : (user.photoUrl || user.teammateCard?.photoUrl || "");
+      const bannerUrl = bannerChanged ? (urls.bannerUrl || "") : (user.bannerUrl || ""), mediaVersion = (user.mediaVersion || 0) + 1;
+      tx.update(ref, { ...(photoChanged ? { photoAssetId: command.photoAssetId, photoUrl,
+        teammateCard: { achievements: [], passions: [], ...user.teammateCard, photoUrl } } : {}),
+        ...(bannerChanged ? { bannerAssetId: command.bannerAssetId, bannerUrl } : {}), mediaVersion, updatedAt: now });
+      const discoverable = typeof prefs?.discoverable === "boolean" ? prefs.discoverable : user.discoveryEnabled !== false;
+      const sharesPhoto = prefs && prefs.shareDetails === true && discoverable;
+      if (photoChanged && sharesPhoto && prefs.details) tx.update(prefsRef, { details: { ...prefs.details, photoUrl }, updatedAt: now });
+      if (photoChanged && sharesPhoto && member?.details) tx.update(memberRef, { details: { ...member.details, photoUrl }, updatedAt: now });
+      return { ok: true, id: uid, photoUrl, bannerUrl, mediaVersion };
+    });
+  }
+  if (action === "savePlatformResume") {
+    const ref = db.doc(`users/${uid}`), assetRef = command.resumeAssetId ? db.doc(`jobUploadAssets/${command.resumeAssetId}`) : null;
+    const resumeRef = assetRef ? db.doc(`jobResumes/${newId()}`) : null;
+    return txRun(async (tx) => {
+      const user = (await tx.get(ref)).data(), asset = assetRef ? (await tx.get(assetRef)).data() : null;
+      requireProfileFieldVersion(user, "resumeVersion", command.expectedResumeVersion);
+      let resumeId = "", resumeProvider = "link";
+      if (assetRef) {
+        assertResumeAsset(asset, uid);
+        resumeId = resumeRef.id; resumeProvider = "uploadthing";
+        tx.create(resumeRef, { ownerId: uid, assetId: command.resumeAssetId, fileKey: asset.key, fileName: asset.name, size: asset.size, contentType: "application/pdf", createdAt: now });
+        tx.update(assetRef, { boundTo: resumeId });
+      }
+      const resumeVersion = (user.resumeVersion || 0) + 1;
+      const changes = { resumeId, resumeProvider, resumePath: "", resumeUrl: command.resumeUrl, resumeVersion };
+      tx.update(ref, { ...changes, updatedAt: now });
+      return { ok: true, id: uid, ...changes };
+    });
+  }
+  if (action === "applyPlatformOpportunity") {
+    const ref = db.doc(`applications/${uid}_${command.opportunityId}`);
+    return txRun(async (tx) => {
+      const [prior, opportunitySnap, userSnap] = await Promise.all([
+        tx.get(ref), tx.get(db.doc(`opportunities/${command.opportunityId}`)), tx.get(db.doc(`users/${uid}`)),
+      ]);
+      const opportunity = opportunitySnap.data(), user = userSnap.data();
+      if (prior.exists) fail("already-exists", "You have already applied to this opportunity.");
+      const closesAt = dateMillis(opportunity?.closesAt);
+      if (!opportunity || opportunity.status !== "published" || !Number.isFinite(closesAt) || closesAt <= now.getTime())
+        fail("failed-precondition", "This opportunity is no longer accepting applications.");
+      if (!user?.name?.trim() || !user?.college?.trim() || user.resumeProvider !== "uploadthing" || !user.resumeId)
+        fail("failed-precondition", "Complete your name, college and PDF résumé in My profile before applying.");
+      const resume = (await tx.get(db.doc(`jobResumes/${user.resumeId}`))).data();
+      requireOwner(resume, uid, "Your saved résumé is unavailable. Upload a PDF in My profile and retry.");
+      tx.create(ref, { studentId: uid, opportunityId: command.opportunityId, opportunityTitle: opportunity.title, organization: opportunity.organization,
+        studentName: user.name, college: user.college, resumeId: user.resumeId, resumeProvider: "uploadthing", resumePath: "", resumeUrl: "",
+        coverNote: command.coverNote, status: "submitted", createdAt: now, updatedAt: now });
+      return { ok: true, id: ref.id };
+    });
+  }
   if (action === "saveJobBookmark") {
     const ref = db.doc(`jobBookmarks/${uid}_${command.jobId}`);
     return txRun(async (tx) => {
@@ -108,10 +192,7 @@ export async function executeJobsCommand({ db, uid, data, now = new Date(), newI
       let resumeId = before?.resumeId || "";
       if (assetSnap) {
         const asset = assetSnap.data();
-        requireOwner(asset, uid, "Choose a résumé uploaded to your account.");
-        if (asset.kind !== "resume" || asset.contentType !== "application/pdf" || asset.size > 5 * 1024 * 1024)
-          fail("invalid-argument", "Choose a valid PDF résumé up to 5 MB.");
-        if (asset.boundTo) fail("already-exists", "This upload is already saved. Upload a new PDF to create another résumé version.");
+        assertResumeAsset(asset, uid);
         resumeId = resumeRef.id;
         tx.create(resumeRef, { ownerId: uid, assetId: command.resumeAssetId, fileKey: asset.key, fileName: asset.name, size: asset.size, contentType: "application/pdf", createdAt: now });
         tx.update(resumeAsset, { boundTo: resumeId });
@@ -184,14 +265,23 @@ export async function executeJobsCommand({ db, uid, data, now = new Date(), newI
   fail("invalid-argument", "Unknown jobs action.");
 }
 
-export async function authorizeResumeDownload({ db, uid, resumeId, applicationId: requestedApplicationId }) {
+export async function authorizeResumeDownload({ db, uid, resumeId, applicationId: requestedApplicationId, applicationSource = "jobs", isPlatformAdmin = false }) {
   if (!uid) fail("unauthenticated", "Sign in to view a résumé.");
+  if (!["jobs", "platform"].includes(applicationSource)) fail("invalid-argument", "Choose a valid application source.");
   if (!id.safeParse(resumeId).success || (requestedApplicationId && !applicationId.safeParse(requestedApplicationId).success)) fail("invalid-argument", "Choose a valid résumé.");
   const resume = (await db.doc(`jobResumes/${resumeId}`).get()).data();
   if (!resume) fail("not-found", "This résumé is no longer available.");
   if (resume.ownerId === uid) return resume.fileKey;
   if (!requestedApplicationId) fail("permission-denied", "You cannot view this résumé.");
+  if (applicationSource === "platform") {
+    if (!isPlatformAdmin) fail("permission-denied", "Only an authorized platform reviewer can view this application résumé.");
+    const application = (await db.doc(`applications/${requestedApplicationId}`).get()).data();
+    if (!application || application.resumeId !== resumeId || application.resumeProvider !== "uploadthing" || application.studentId !== resume.ownerId)
+      fail("permission-denied", "This résumé does not belong to the selected application.");
+    return resume.fileKey;
+  }
+  if (applicationSource !== "jobs") fail("invalid-argument", "Choose a valid application source.");
   const application = (await db.doc(`jobApplications/${requestedApplicationId}`).get()).data();
-  if (!application || application.employerId !== uid || application.resumeId !== resumeId || application.status === "withdrawn") fail("permission-denied", "You cannot view this résumé.");
+  if (!application || application.employerId !== uid || application.resumeId !== resumeId || application.applicantId !== resume.ownerId || application.status === "withdrawn") fail("permission-denied", "You cannot view this résumé.");
   return resume.fileKey;
 }

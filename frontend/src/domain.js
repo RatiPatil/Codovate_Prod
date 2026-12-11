@@ -68,7 +68,7 @@ export function filterOpportunities(
     );
 }
 export function completion(p = {}) {
-  p = { ...(p || {}), resumePath: p?.resumePath || p?.resumeUrl || "" };
+  p = { ...(p || {}), resumePath: p?.resumeId || p?.resumePath || p?.resumeUrl || "" };
   return Math.round(
     ([
       "name",

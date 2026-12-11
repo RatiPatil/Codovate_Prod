@@ -21,6 +21,8 @@ vi.mock("firebase/firestore", () => ({
 }));
 import {
   emptyDetails,
+  approvedAvatar,
+  displayAvatar,
   discoveryDetails,
   discoverPeers,
   matchReasons,
@@ -378,4 +380,14 @@ it("suggests on city OR study field OR a shared confirmed skill", () => {
   expect(
     discoverPeers(peers, { uid: "me", mine: {}, suggested: true }),
   ).toEqual([]);
+});
+
+it("displays published UploadThing photos while only accepting the saved owned photo in settings", () => {
+  const photo = "https://codovate.ufs.sh/f/photo.png";
+  expect(displayAvatar(photo)).toBe(photo);
+  expect(displayAvatar("https://codovate.ufs.sh.attacker.example/f/photo.png")).toBe("");
+  expect(approvedAvatar(photo)).toBe("");
+  expect(approvedAvatar(photo, photo)).toBe(photo);
+  expect(discoveryDetails({ ...emptyDetails, photoUrl: photo }, photo).photoUrl).toBe(photo);
+  expect(() => discoveryDetails({ ...emptyDetails, photoUrl: photo })).toThrow(/saved profile photo/);
 });

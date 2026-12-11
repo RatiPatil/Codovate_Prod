@@ -83,3 +83,9 @@ it("requires a selected PDF and reports completed uploads accurately", async () 
     expect(screen.getByRole("button", { name: "Save résumé" })).toBeDisabled(),
   );
 });
+
+it("shows a saved private UploadThing résumé without a public URL", () => {
+  render(<ProfileResume user={user} profile={{ resumeId: "private-resume-version", resumeProvider: "uploadthing", resumeUrl: "", resumePath: "" }} />);
+  expect(screen.getByText("Saved PDF résumé")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /View current résumé/ })).toBeInTheDocument();
+});

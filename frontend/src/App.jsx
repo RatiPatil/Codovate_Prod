@@ -3,6 +3,8 @@ import { saveProfileDetails } from "./profileData";
 import { validatedProfileForm } from "./profileForm";
 import { ProfileCareerFields } from "./ProfileCareerFields";
 import ProfileResume from "./ProfileResume";
+import { resumeDownloadUrl } from "./resumeData";
+import ProfileMedia from "./ProfileMedia";
 import { OpportunitySaveProvider, SaveOpportunityButton } from "./OpportunitySave";
 import { ProfileInterests, profileInterests } from "./ProfileInterests";
 import { MobilePrivacyFields, mobileFormValues } from "./MobilePrivacy";
@@ -65,8 +67,7 @@ import {
   query,
   limit,
 } from "firebase/firestore";
-import { ref, getDownloadURL } from "firebase/storage";
-import { auth, db, storage, configured } from "./firebase";
+import { auth, db, configured } from "./firebase";
 import { useSession } from "./session";
 import { withTimeout, safeReturnPath } from "./authSupport";
 import {
@@ -890,7 +891,7 @@ function Details({ catalog }) {
                 />
               </label>
               {user &&
-                (!(profile?.resumePath || profile?.resumeUrl) ||
+                (!(profile?.resumeId || profile?.resumePath || profile?.resumeUrl) ||
                   !profile?.college) && (
                   <p className="hint">
                     Add your college and résumé to{" "}
@@ -1429,17 +1430,7 @@ function Profile() {
   }
   return (
     <Workspace title="My profile" subtitle="Introduce yourself, share your strengths, and find people to build with.">
-      <div className="profile-summary panel">
-        <div className="profile-avatar">
-          {(profile?.name || user.email || "S")[0].toUpperCase()}
-        </div>
-        <div>
-          <h2>{profile?.name?.toUpperCase() || "Complete your profile"}</h2>
-          <p>{user.email}</p>
-          <span className="pill">{admin ? "Administrator" : "Student"}</span>
-        </div>
-        <div className="profile-completion"><strong>{completion(profile)}% complete</strong><progress value={completion(profile)} max={100} aria-label="Profile completion" /></div>
-      </div>
+      <ProfileMedia key={user.uid} user={user} profile={profile} admin={admin} />
       {error && <Notice>{error}</Notice>}
       {message && <Notice kind="success">{message}</Notice>}
       <form
@@ -1634,17 +1625,19 @@ function Admin() {
       setBusy(false);
     }
   }
-  async function resume(path, url) {
+  async function resume(application) {
+    const popup = window.open("about:blank", "_blank");
+    if (popup) popup.opener = null;
     try {
-      window.open(
-        url ? httpsLink(url, true) : await getDownloadURL(ref(storage, path)),
-        "_blank",
-        "noopener,noreferrer",
-      );
+      const url = await resumeDownloadUrl(application, { applicationId: application.id, applicationSource: "platform" });
+      if (!popup) throw new Error("Allow pop-ups to view this résumé.");
+      popup.location.href = url;
     } catch (e) {
-      setError(errorMessage(e));
+      popup?.close();
+      setError(e.message || errorMessage(e));
     }
   }
+
   return (
     <AdminLayout>
       {error && <Notice>{error}</Notice>}
@@ -1883,7 +1876,7 @@ function Admin() {
                 {a.coverNote && <p className="multiline">{a.coverNote}</p>}
                 <button
                   className="text-link"
-                  onClick={() => resume(a.resumePath, a.resumeUrl)}
+                  onClick={() => resume(a)}
                 >
                   View résumé <ArrowUpRight size={15} />
                 </button>

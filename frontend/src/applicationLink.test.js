@@ -1,5 +1,5 @@
 import { beforeEach, it, expect, vi } from "vitest";
-const f = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }));
+const f = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn(), command: vi.fn() }));
 vi.mock("./firebase", () => ({ db: {}, configured: true }));
 vi.mock("firebase/firestore", async () => ({
   ...(await vi.importActual("firebase/firestore")),
@@ -7,6 +7,7 @@ vi.mock("firebase/firestore", async () => ({
   serverTimestamp: () => "SERVER",
   runTransaction: (_, fn) => fn({ get: f.get, set: f.set }),
 }));
+vi.mock("./jobs/jobsApi", () => ({ jobsCommand: f.command }));
 import { applyToOpportunity } from "./data";
 const listing = {
   title: "React intern",
@@ -17,6 +18,8 @@ const listing = {
 beforeEach(() => {
   f.get.mockReset();
   f.set.mockReset();
+  f.command.mockReset();
+  f.command.mockResolvedValue({ ok: true });
   f.get.mockImplementation((ref) =>
     Promise.resolve({
       exists: () => ref.startsWith("opportunities"),
@@ -90,4 +93,10 @@ it("external opportunities never create internal application submissions", async
       "",
     ),
   ).rejects.toThrow("official");
+});
+
+it("uses the server application flow for a private UploadThing résumé", async () => {
+  await applyToOpportunity({ uid: "alice" }, { name: "Alice", college: "College", resumeId: "private-version" }, { id: "op1" }, "My introduction");
+  expect(f.command).toHaveBeenCalledWith("applyPlatformOpportunity", { opportunityId: "op1", coverNote: "My introduction" });
+  expect(f.set).not.toHaveBeenCalled();
 });

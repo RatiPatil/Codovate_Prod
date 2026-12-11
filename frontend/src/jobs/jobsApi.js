@@ -32,16 +32,16 @@ export async function jobsCommand(action, values = {}) {
   const response = await httpsCallable(functions, "jobsCommand", { timeout: 30000 })({ ...values, action });
   return response.data;
 }
-export async function openJobResume(resumeId, applicationId) {
+export async function openJobResume(resumeId, applicationId, applicationSource) {
   requireAccount();
-  const response = await httpsCallable(functions, "jobsResumeDownload", { timeout: 30000 })({ resumeId, ...(applicationId ? { applicationId } : {}) });
+  const response = await httpsCallable(functions, "jobsResumeDownload", { timeout: 30000 })({ resumeId, ...(applicationId ? { applicationId } : {}), ...(applicationSource ? { applicationSource } : {}) });
   const url = new URL(response.data.url);
   if (url.protocol !== "https:") throw new Error("Could not open this résumé securely.");
   return url.href;
 }
 export async function uploadJobFile(kind, file, onProgress = () => {}) {
   const user = requireAccount();
-  const endpoint = { logo: "employerLogo", banner: "employerBanner", avatar: "applicantAvatar", resume: "resume" }[kind];
+  const endpoint = { logo: "employerLogo", banner: "employerBanner", avatar: "applicantAvatar", resume: "resume", profilePhoto: "profileAvatar", profileBanner: "profileBanner" }[kind];
   if (!endpoint || !(file instanceof File)) throw new Error("Choose a valid file to upload.");
   const pdf = kind === "resume";
   if (file.size <= 0 || file.size > (pdf ? 5 : 4) * 1024 * 1024) throw new Error(pdf ? "Choose a non-empty PDF up to 5 MB." : "Choose a non-empty image up to 4 MB.");

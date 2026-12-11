@@ -48,6 +48,11 @@ test("Express UploadThing adapter publishes private PDF and public image route p
   assert.equal(resume.config.pdf.acl, "private");
   assert.equal(resume.config.pdf.contentDisposition, "attachment");
   assert.equal(resume.config.pdf.maxFileSize, "5MB");
+  for (const slug of ["profileAvatar", "profileBanner"]) {
+    const image = routes.find((route) => route.slug === slug);
+    assert.equal(image.config.image.acl, "public-read");
+    assert.equal(image.config.image.maxFileSize, "4MB");
+  }
   assert.equal(f.fetched(), 0);
 });
 test("forged callbacks cannot create trusted asset records", async (t) => {

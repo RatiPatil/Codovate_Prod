@@ -27,11 +27,11 @@ export default function ProfileResume({ user, profile }) {
     try {
       const result = await saveResume(
         user.uid,
-        { mode, file, url },
+        { mode, file, url, expectedResumeVersion: profile?.resumeVersion || 0 },
         setProgress,
       );
       dirty.current = false;
-      setUrl(result.resumeUrl);
+      setUrl(result.resumeUrl || "");
       setFile(null);
       if (input.current) input.current.value = "";
       setMessage(
@@ -72,7 +72,7 @@ export default function ProfileResume({ user, profile }) {
         Save your résumé separately from your profile details. It stays private
         to you and authorized application reviewers.
       </p>
-      {(profile?.resumePath || profile?.resumeUrl) && (
+      {(profile?.resumeId || profile?.resumePath || profile?.resumeUrl) && (
         <div className="resume-saved-state">
           <Check size={16} />
           <span>
@@ -125,7 +125,7 @@ export default function ProfileResume({ user, profile }) {
                 <span>
                   {file
                     ? file.name
-                    : profile?.resumePath
+                    : (profile?.resumeId || profile?.resumePath)
                       ? "Choose a replacement PDF"
                       : "Choose your résumé PDF"}
                 </span>
@@ -192,7 +192,7 @@ export default function ProfileResume({ user, profile }) {
               </label>
               <p className="hint">
                 Use a résumé link from your file provider and allow reviewers to
-                open it. Saving a link does not require Firebase Storage.
+                open it. Use a link that opens your résumé directly.
               </p>
             </>
           )}
