@@ -1,33 +1,34 @@
 # UploadThing on My profile
 
-The `/profile` page stores new profile photos, banners and résumé PDFs in
-UploadThing. Firebase Authentication supplies the user's identity, and the
+The `/profile` page stores new profile photos and banners in UploadThing and
+accepts an HTTPS résumé link. It has no PDF upload option. Firebase
+Authentication supplies the user's identity, and the
 Render API verifies it. File ownership and profile references are stored in
 Supabase PostgreSQL, in the private `codovate` schema.
 
 - Photos and banners: JPEG/PNG/WebP, up to 4 MB. The verified callback creates an
   owned asset, and a server transaction saves the UploadThing URL strings in
   `profiles.data.photoUrl` and `bannerUrl`.
-- Résumés: private PDFs up to 5 MB. The callback verifies the PDF signature; a
-  transaction saves an immutable `job_resumes` record, binds the asset to its
-  owner, and sets the profile's `resumeId`. The stored `fileKey` is a string;
-  authorized downloads receive a temporary signed URL. Neither file bytes nor
-  expiring signed URLs are stored on the profile.
+- Résumés on My profile: the link field is always visible. The server validates
+  an HTTPS URL and saves `resumeUrl` using the existing version check. Reviewers
+  need permission to open the linked file at its provider. Existing private PDF
+  references remain viewable through authorized signed downloads.
 - Media updates preserve discovery sharing preferences. They do not publish a
   private profile or banner. Application reviewers need access to the exact
   application to download its submitted résumé version.
-- Existing HTTPS résumé links still work. Fresh uploads use UploadThing, with
+- Existing HTTPS résumé links still work. Fresh image uploads use UploadThing, with
   no Firebase Storage or Firestore quota requirement.
 
 ## Required UploadThing app setting
 
-The UploadThing app must be on a plan that supports **private files** for PDF
-résumés. Its free plan rejects these transfers with: "Private files are not
+The separate Jobs applicant-profile PDF uploader still requires an UploadThing
+plan that supports **private files**. Its free plan rejects these transfers with: "Private files are not
 allowed for free apps. Upgrade your app to a paid tier to enable private files."
 An app-owner billing change is required to enable this provider feature;
 redeploying the website, changing SQL tables or enabling ACL overrides cannot
 enable private files on the free plan. Until private uploads are available,
-students can use the existing résumé link option.
+students can use the résumé link field on My profile. The link field does not
+make an UploadThing request or require private-file support.
 
 These routes explicitly request `public-read` access for images and `private`
 access for résumés. In the same UploadThing app that issued the Render service's

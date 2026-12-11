@@ -45,5 +45,5 @@ it("opens private UploadThing PDFs through authorized signed downloads", async (
 });
 it("keeps saved links and requests a fresh upload for legacy file paths", async () => {
   expect(await resumeDownloadUrl({ resumeUrl: "https://provider.example/resume", resumePath: "resumes/alice/resume.pdf" })).toBe("https://provider.example/resume");
-  await expect(resumeDownloadUrl({ resumePath: "resumes/alice/resume.pdf" })).rejects.toThrow("Upload your PDF");
+  await expect(resumeDownloadUrl({ resumePath: "resumes/alice/resume.pdf" })).rejects.toThrow("Save a résumé link");
 });

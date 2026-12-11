@@ -1,17 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { Upload, ArrowUpRight, Check } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import { saveResume, resumeDownloadUrl, resumeError } from "./resumeData";
 export default function ProfileResume({ user, profile }) {
-  const [mode, setMode] = useState(profile?.resumeUrl ? "link" : "pdf"),
-    [file, setFile] = useState(null),
-    [url, setUrl] = useState(profile?.resumeUrl || "");
+  const [url, setUrl] = useState(profile?.resumeUrl || "");
   const [busy, setBusy] = useState(false),
     [opening, setOpening] = useState(false),
-    [progress, setProgress] = useState(0),
     [error, setError] = useState(""),
     [message, setMessage] = useState("");
-  const input = useRef(null),
-    locked = useRef(false),
+  const locked = useRef(false),
     dirty = useRef(false);
   useEffect(() => {
     if (!dirty.current) setUrl(profile?.resumeUrl || "");
@@ -23,22 +19,14 @@ export default function ProfileResume({ user, profile }) {
     setBusy(true);
     setError("");
     setMessage("");
-    setProgress(0);
     try {
       const result = await saveResume(
         user.uid,
-        { mode, file, url, expectedResumeVersion: profile?.resumeVersion || 0 },
-        setProgress,
+        { mode: "link", url, expectedResumeVersion: profile?.resumeVersion || 0 },
       );
       dirty.current = false;
       setUrl(result.resumeUrl || "");
-      setFile(null);
-      if (input.current) input.current.value = "";
-      setMessage(
-        mode === "pdf"
-          ? "Your PDF résumé has been uploaded and saved to your profile."
-          : "Your résumé link has been saved to your profile.",
-      );
+      setMessage("Your résumé link has been saved to your profile.");
     } catch (e) {
       setError(resumeError(e));
     } finally {
@@ -69,8 +57,7 @@ export default function ProfileResume({ user, profile }) {
     <section className="panel profile-resume" aria-label="Your résumé">
       <h2>Your résumé</h2>
       <p className="hint">
-        Save your résumé separately from your profile details. It stays private
-        to you and authorized application reviewers.
+        Add your résumé link for applications.
       </p>
       {(profile?.resumeId || profile?.resumePath || profile?.resumeUrl) && (
         <div className="resume-saved-state">
@@ -91,112 +78,28 @@ export default function ProfileResume({ user, profile }) {
       )}
       <form onSubmit={save}>
         <fieldset disabled={busy}>
-          <legend>Choose how to add your résumé</legend>
-          <div className="type-tabs">
-            <button
-              type="button"
-              aria-pressed={mode === "pdf"}
-              className={mode === "pdf" ? "active" : ""}
-              onClick={() => {
-                setMode("pdf");
+          <label>
+            HTTPS résumé link
+            <input
+              type="url"
+              pattern="https://.*"
+              maxLength={500}
+              required
+              value={url}
+              onChange={(e) => {
+                dirty.current = true;
+                setUrl(e.target.value);
                 setError("");
                 setMessage("");
               }}
-            >
-              Upload PDF
-            </button>
-            <button
-              type="button"
-              aria-pressed={mode === "link"}
-              className={mode === "link" ? "active" : ""}
-              onClick={() => {
-                setMode("link");
-                setError("");
-                setMessage("");
-              }}
-            >
-              Use résumé link
-            </button>
-          </div>
-          {mode === "pdf" ? (
-            <>
-              <label className="upload-zone">
-                <Upload size={22} />
-                <span>
-                  {file
-                    ? file.name
-                    : (profile?.resumeId || profile?.resumePath)
-                      ? "Choose a replacement PDF"
-                      : "Choose your résumé PDF"}
-                </span>
-                <input
-                  ref={input}
-                  type="file"
-                  name="resume"
-                  aria-label="Résumé PDF"
-                  accept="application/pdf,.pdf"
-                  onChange={(e) => {
-                    setFile(e.target.files?.[0] || null);
-                    setMessage("");
-                  }}
-                />
-              </label>
-              <p className="hint">
-                PDF only, up to 5 MB. Select a file, then click Save résumé.
-                Saving a PDF replaces any previous résumé link.
-              </p>
-              {file && (
-                <button
-                  type="button"
-                  className="text-link"
-                  onClick={() => {
-                    setFile(null);
-                    if (input.current) input.current.value = "";
-                  }}
-                >
-                  Clear selected PDF
-                </button>
-              )}
-              {busy && (
-                <>
-                  <progress
-                    aria-label="Résumé upload progress"
-                    value={progress}
-                    max={100}
-                  />
-                  <p className="hint">
-                    {progress < 100
-                      ? `Uploading PDF · ${progress}%`
-                      : "Upload complete · saving to your profile…"}
-                  </p>
-                </>
-              )}
-            </>
-          ) : (
-            <>
-              <label>
-                HTTPS résumé link
-                <input
-                  type="url"
-                  pattern="https://.*"
-                  maxLength={500}
-                  required
-                  value={url}
-                  onChange={(e) => {
-                    dirty.current = true;
-                    setUrl(e.target.value);
-                    setMessage("");
-                  }}
-                  placeholder="https://…"
-                />
-              </label>
-              <p className="hint">
-                Use a résumé link from your file provider and allow reviewers to
-                open it. Use a link that opens your résumé directly.
-              </p>
-            </>
-          )}
-          <button className="button" disabled={mode === "pdf" && !file}>
+              placeholder="https://…"
+            />
+          </label>
+          <p className="hint">
+            Paste the sharing link to your résumé from Google Drive, OneDrive or
+            another file provider. Allow reviewers to open the file.
+          </p>
+          <button className="button">
             {busy ? "Saving résumé…" : "Save résumé"}
             <Check size={16} />
           </button>

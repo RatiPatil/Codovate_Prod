@@ -7,10 +7,10 @@ export async function validateResumePdf(file) {
 }
 export function resumeError(error) {
   const code = String(error?.code || "");
-  if (/resource-exhausted|quota/i.test(code)) return "Your résumé could not be saved because the service has reached its usage limit. Your selected file is still here; retry when service is restored.";
+  if (/resource-exhausted|quota/i.test(code)) return "Your résumé could not be saved because the service has reached its usage limit. Retry when service is restored.";
   if (/permission-denied|unauthenticated/.test(code)) return "Your résumé could not be saved. Sign in again and retry.";
-  if (/unavailable|deadline-exceeded|network/.test(code)) return "The upload service could not be reached. Your selected file is still here; check your connection and retry.";
-  if (/functions\/(internal|unknown)/.test(code)) return "The résumé upload service is unavailable. Your selected file is still here; please try again later.";
+  if (/unavailable|deadline-exceeded|network/.test(code)) return "The résumé service could not be reached. Check your connection and retry.";
+  if (/functions\/(internal|unknown)/.test(code)) return "The résumé service is unavailable. Please try again later.";
   return error?.message || "Your résumé was not confirmed as saved. Please retry.";
 }
 export async function saveResume(uid, { mode, file, url, expectedResumeVersion }, onProgress = () => {}) {
@@ -31,5 +31,5 @@ export async function resumeDownloadUrl(profile, { applicationId, applicationSou
   }
   // Link records remain portable; fresh uploads use UploadThing exclusively.
   if (profile?.resumeUrl) return httpsLink(profile.resumeUrl, true);
-  throw new Error("No saved PDF is available in the new data store. Upload your PDF or save a résumé link first.");
+  throw new Error("Save a résumé link to view your résumé in the new data store.");
 }
