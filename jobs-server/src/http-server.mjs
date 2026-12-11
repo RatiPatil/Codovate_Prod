@@ -17,7 +17,9 @@ export function createHttpServer({db,auth,uploadToken,callbackUrl,origins=['http
     const origin=req.headers.origin;
     if(origin&&!origins.includes(origin)) return res.status(403).json({error:{code:'permission-denied',message:'This origin is not allowed.'}});
     if(origin) {res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Vary','Origin');}
-    res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type, x-uploadthing-package, x-uploadthing-version');
+    // UploadThing v7 adds b3/traceparent to every upload event. The browser
+    // preflights these headers when the website and API use different origins.
+    res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type, x-uploadthing-package, x-uploadthing-version, b3, traceparent');
     res.setHeader('Access-Control-Allow-Methods','GET, POST, OPTIONS');
     res.setHeader('Cache-Control','no-store');
     if(req.method==='OPTIONS') return res.status(204).end();next();

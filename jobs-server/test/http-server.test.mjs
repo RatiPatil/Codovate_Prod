@@ -56,3 +56,23 @@ test('malformed startup secrets fail without echoing their contents to Render lo
   const result=spawnSync(process.execPath,[new URL('../src/http-server.mjs',import.meta.url).pathname],{encoding:'utf8',timeout:5000,env:{...process.env,RENDER:'true',UPLOADTHING_TOKEN:'synthetic-token',FIREBASE_SERVICE_ACCOUNT_JSON:sensitive}});
   assert.equal(result.status,1);assert.match(result.stderr,/API could not start/);assert.equal((result.stdout+result.stderr).includes(sensitive),false);
 });
+
+test('cross-origin UploadThing events allow SDK tracing headers on every file route',async()=>withServer(async server=>{
+  const headers=['authorization','content-type','x-uploadthing-package','x-uploadthing-version','b3','traceparent'];
+  for(const origin of ['https://codovate.in','https://www.codovate.in']) {
+    for(const slug of ['profileAvatar','profileBanner','resume','employerLogo','employerBanner','applicantAvatar']) {
+      const response=await invoke(server,`/api/jobs-uploads?slug=${slug}&actionType=upload`,{method:'OPTIONS',headers:{Origin:origin,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':headers.join(',')}});
+      assert.equal(response.status,204);assert.equal(response.headers.get('access-control-allow-origin'),origin);
+      const allowed=response.headers.get('access-control-allow-headers').toLowerCase().split(',').map(v=>v.trim());
+      for(const header of headers)assert.ok(allowed.includes(header),`UploadThing header must be allowed: ${header}`);
+    }
+  }
+}));
+test('allowing upload tracing headers does not allow unrelated origins or unauthenticated uploads',async()=>withServer(async server=>{
+  const payload={files:[{name:'synthetic.png',size:10,type:'image/png',lastModified:0}],input:null};
+  const headers={'Content-Type':'application/json','b3':'synthetic-trace','traceparent':'synthetic-trace','x-uploadthing-package':'uploadthing/client','x-uploadthing-version':'7.7.4'};
+  const wrongOrigin=await invoke(server,'/api/jobs-uploads?slug=profileAvatar&actionType=upload',{method:'OPTIONS',headers:{Origin:'https://unrelated.example','Access-Control-Request-Headers':'b3,traceparent'}});
+  assert.equal(wrongOrigin.status,403);
+  const unauthorized=await invoke(server,'/api/jobs-uploads?slug=profileAvatar&actionType=upload',{method:'POST',headers:{...headers,Origin:'https://codovate.in'},body:JSON.stringify(payload)});
+  assert.equal(unauthorized.status,403);
+},{uploadToken:'test_token_placeholder'}));

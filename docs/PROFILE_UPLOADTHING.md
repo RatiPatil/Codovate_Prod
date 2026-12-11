@@ -53,3 +53,9 @@ See [JOBS_MODULE.md](./JOBS_MODULE.md) for the shared service deployment details
 ## Data backend update
 
 Profile and UploadThing metadata now use the PostgreSQL API. Firebase Storage file paths are not read in the fresh-data configuration. Follow [Supabase setup](SUPABASE_DATA.md) for the required database/API deployment.
+
+## Render cross-origin uploads
+
+The UploadThing v7 client sends `b3` and `traceparent` tracing headers with its upload event requests. The Render API must include both in `Access-Control-Allow-Headers`, alongside Authorization, Content-Type and the UploadThing package/version headers. Missing either causes the browser to block the request before Firebase authentication or the UploadThing callback runs, producing “Failed to report event "upload" to UploadThing server”. This fix is in the Node API; it does not require a frontend build or a SQL migration.
+
+The file flow remains UploadThing bytes → verified callback → PostgreSQL metadata → owned profile binding. `profiles.data.photoUrl` and `bannerUrl` store the public UploadThing URL strings. Private PDFs use a `fileKey` string in `job_resumes.data` and a `resumeId` reference on the profile; authorized downloads get short-lived signed URLs. No file bytes or expiring signed URLs are stored as profile photos or résumé metadata.
