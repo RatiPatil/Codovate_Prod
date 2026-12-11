@@ -66,6 +66,8 @@ Remove-Item Env:PGPASSWORD
 
 ### Host the API outside Firebase
 
+For Render, use the prepared [Blueprint, local secret preparation and Hosting-only deployment guide](RENDER_API.md). The Supabase schema does not need to be applied again.
+
 `jobs-server/src/http-server.mjs` is an alternative Node 22 server for a Node-capable host. This permits database operations without deploying Firebase Functions. Run `npm ci --omit=dev` and `npm start` in `jobs-server`. Configure these **server-side** environment secrets:
 
 - `CODOVATE_POSTGRES_CONFIG`: JSON with `host`, `port`, `user`, `password`, `database`, and optional `ca` certificate contents (not a local Windows path).
@@ -75,7 +77,7 @@ Remove-Item Env:PGPASSWORD
 - `ALLOWED_ORIGINS`: comma-separated website origins, default `https://codovate.in,https://www.codovate.in`.
 - `FIREBASE_PROJECT_ID`: existing project, default `codovate-dev`.
 
-Set **public** `VITE_API_BASE_URL=https://YOUR-API-HOST` in the frontend build environment, rebuild and deploy Hosting. The app sends Firebase Bearer tokens to this API; no database credential goes to the browser. `/health` reports the service name only. A chosen host, credentials and live connectivity must be configured before this alternative can work.
+Set **public** `VITE_API_BASE_URL=https://YOUR-API-HOST` in the frontend build environment, rebuild and deploy Hosting. The app sends Firebase Bearer tokens to this API; no database credential goes to the browser. `/health` reports the service name, API version and readiness; it checks PostgreSQL table availability without returning private connection or account details. A chosen host, credentials and live connectivity must be configured before this alternative can work.
 
 ## Verification and deployment gate
 

@@ -58,15 +58,44 @@ export function createHttpServer({db,auth,uploadToken,callbackUrl,origins=['http
     const signed=await new UTApi({token:uploadToken}).generateSignedURL(key,{expiresIn:120});
     return {url:signed.ufsUrl,expiresIn:120};
   });
-  app.get('/health',(_req,res)=>res.json({service:'codovate-application-api'}));
+  let readiness, readinessAt=0;
+  app.get('/health',async(_req,res)=>{
+    try {
+      // Render also probes this route. Cache/coalesce checks without exposing
+      // database addresses, credentials, Firebase accounts or application data.
+      if(!readiness || Date.now()-readinessAt>10000) {
+        readinessAt=Date.now();
+        readiness=Promise.resolve().then(()=>db.health());
+      }
+      await readiness;
+      res.json({service:'codovate-application-api',apiVersion:1,ready:true});
+    } catch {
+      readiness=null;
+      res.status(503).json({service:'codovate-application-api',apiVersion:1,ready:false});
+    }
+  });
   app.use((error,_req,res,_next)=>res.status(error?.status===413?413:400).json({error:{code:'invalid-argument',message:'Invalid request body.'}}));
   app.use((_req,res)=>res.status(404).json({error:{code:'not-found',message:'Route not found.'}}));
   return app;
 }
+export function renderCallbackUrl(env) {
+  const value=env.JOBS_UPLOAD_CALLBACK_URL || (env.RENDER_EXTERNAL_URL ? `${env.RENDER_EXTERNAL_URL.replace(/\/$/,'')}/api/jobs-uploads` : '');
+  let url;
+  try {url=new URL(value);} catch {throw new Error('Configure the public upload callback URL.');}
+  if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||url.pathname!=='/api/jobs-uploads') throw new Error('Configure an HTTPS upload callback URL ending in /api/jobs-uploads.');
+  return url.href;
+}
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url) {
-  const config=process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-  const firebase=getApps()[0]||initializeApp({projectId:process.env.FIREBASE_PROJECT_ID||'codovate-dev',...(config?{credential:cert(JSON.parse(config))}:{})});
-  const server=createHttpServer({db:runtimeStore(process.env.CODOVATE_POSTGRES_CONFIG),auth:getAuth(firebase),uploadToken:process.env.UPLOADTHING_TOKEN,
-    callbackUrl:process.env.JOBS_UPLOAD_CALLBACK_URL,origins:(process.env.ALLOWED_ORIGINS||'https://codovate.in,https://www.codovate.in').split(',')});
-  server.listen(Number(process.env.PORT||3001),'0.0.0.0');
+  try {
+    const config=process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+    if(process.env.RENDER && (!config||!process.env.UPLOADTHING_TOKEN)) throw new Error('Missing server secrets.');
+    const firebase=getApps()[0]||initializeApp({projectId:process.env.FIREBASE_PROJECT_ID||'codovate-dev',...(config?{credential:cert(JSON.parse(config))}:{})});
+    const server=createHttpServer({db:runtimeStore(process.env.CODOVATE_POSTGRES_CONFIG),auth:getAuth(firebase),uploadToken:process.env.UPLOADTHING_TOKEN,
+      callbackUrl:renderCallbackUrl(process.env),origins:(process.env.ALLOWED_ORIGINS||'https://codovate.in,https://www.codovate.in').split(',').map(origin=>origin.trim()).filter(Boolean)});
+    server.listen(Number(process.env.PORT||3001),'0.0.0.0');
+  } catch {
+    // A JSON parser/provider exception can echo part of an environment secret.
+    console.error('The API could not start. Check the PostgreSQL, Firebase service-account, UploadThing and callback URL settings in the server environment.');
+    process.exitCode=1;
+  }
 }

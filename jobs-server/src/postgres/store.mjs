@@ -1,5 +1,5 @@
 import pg from 'pg';
-import { recordPath } from './registry.mjs';
+import { recordPath, tableNames } from './registry.mjs';
 
 export class DataError extends Error {
   constructor(code, message) { super(message); this.code = code; }
@@ -35,6 +35,11 @@ export function createPostgresStore(pool) {
   const ref = path => ({ ...recordPath(path), get: () => store.runTransaction(tx => tx.get(ref(path))) });
   const store = {
     doc: ref,
+    async health() {
+      const result = await pool.query("SELECT table_name FROM information_schema.tables WHERE table_schema='codovate' AND table_name=ANY($1::text[])", [tableNames]);
+      const present = new Set(result.rows.map(row => row.table_name));
+      if (!tableNames.every(name => present.has(name))) throw new DataError('failed-precondition', 'The application schema is not ready.');
+    },
     async runTransaction(callback, { readOnly = false } = {}) {
       const client = await pool.connect();
       try {

@@ -23,3 +23,8 @@ it('does not send tokens to an insecure non-local API URL',async()=>{
   vi.stubEnv('VITE_API_BASE_URL','http://untrusted.example');const fetcher=vi.fn();vi.stubGlobal('fetch',fetcher);
   const {apiRequest}=await import('./apiTransport');await expect(apiRequest('applicationData',{})).rejects.toThrow('secure');expect(fetcher).not.toHaveBeenCalled();
 });
+
+it('reports a sleeping external host without silently repeating a write',async()=>{
+  vi.stubEnv('VITE_API_BASE_URL','https://api.example.com');const fetcher=vi.fn().mockResolvedValue({ok:false,json:async()=>{throw new SyntaxError('Render loading page');}});vi.stubGlobal('fetch',fetcher);
+  const {apiRequest}=await import('./apiTransport');await expect(apiRequest('applicationData',{action:'commit',writes:[]})).rejects.toMatchObject({code:'unavailable',message:expect.stringContaining('wait a minute')});expect(fetcher).toHaveBeenCalledTimes(1);
+});

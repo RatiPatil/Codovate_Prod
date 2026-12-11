@@ -24,3 +24,9 @@ student-import-private/
 **/.secret.local
 **/.env.*
 !**/.env.example
+
+# Temporary Hosting-only configuration for an external API
+/.firebase-render-*.json
+
+# Downloaded Firebase Admin credentials (keep them outside the repository)
+*firebase-adminsdk*.json

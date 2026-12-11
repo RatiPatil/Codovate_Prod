@@ -15,7 +15,7 @@ before(async()=>{
   await sql.exec(readFileSync(new URL('../../supabase/migrations/202612110001_fresh_application_data.sql',import.meta.url),'utf8'));
   // PGlite has no advisory-lock extension. Its single connection is serialized
   // by this test pool; actual PostgreSQL uses the transaction advisory lock.
-  db=createPostgresStore({async connect(){let unlock;const previous=tail;tail=new Promise(r=>unlock=r);await previous;return {
+  db=createPostgresStore({query:(text,values)=>sql.query(text,values),async connect(){let unlock;const previous=tail;tail=new Promise(r=>unlock=r);await previous;return {
     query:(text,values)=>text.includes('pg_advisory_xact_lock')?Promise.resolve({rows:[]}):sql.query(text,values),release:()=>unlock(),
   };}});
 });
@@ -188,4 +188,11 @@ test('stored filters use parameters and do not allow SQL fragments to alter quer
   const result=await call(null,{action:'query',path:'jobPosts',constraints:[{type:'where',field:'title',op:'==',value:"'; DROP SCHEMA codovate CASCADE; --"}]});
   assert.deepEqual(result.docs,[]);
   assert.equal((await sql.query("SELECT to_regclass('codovate.profiles') IS NOT NULL AS present")).rows[0].present,true);
+});
+
+test('PostgreSQL readiness verifies that every application table is present',async()=>{
+  await db.health();
+  await sql.exec('ALTER TABLE codovate.chat_messages RENAME TO chat_messages_temporarily_missing');
+  try {await assert.rejects(db.health(),error=>error.code==='failed-precondition');}
+  finally {await sql.exec('ALTER TABLE codovate.chat_messages_temporarily_missing RENAME TO chat_messages');}
 });

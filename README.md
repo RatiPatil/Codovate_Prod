@@ -166,3 +166,5 @@ Phone SMS login is available at `/phone-login` using the existing theme. It requ
 ## Fresh application database
 
 Application records now use Supabase PostgreSQL through an authenticated server API; Firebase retains sign-in and existing UIDs. No old Firestore data or authentication users are copied. See [fresh schema setup, server secrets and deployment](docs/SUPABASE_DATA.md) before deploying this version.
+
+The API can run on Render when Google Cloud billing is unavailable. Use [the Render deployment guide](docs/RENDER_API.md) and [Deploy to Render](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2FRatiPatil%2FCodovate_Prod).
