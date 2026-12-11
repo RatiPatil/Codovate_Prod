@@ -67,6 +67,18 @@ it("keeps job browsing public and links to official company listings", () => {
       .getAttribute("href"),
   ).toBe("/explore?type=job");
 });
+it("leaves the jobs directory uncluttered while keeping navigation inside the workspace", () => {
+  open("/jobs");
+  expect(screen.queryByRole("navigation", { name: "Jobs workspace" })).toBeNull();
+  cleanup();
+  open("/jobs/applicant");
+  expect(screen.getByRole("navigation", { name: "Jobs workspace" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Explore jobs" }).getAttribute("href")).toBe("/jobs");
+  cleanup();
+  open("/jobs/employer");
+  expect(screen.getByRole("navigation", { name: "Jobs workspace" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Company profile" }).getAttribute("href")).toBe("/jobs/employer/settings");
+});
 it("redirects signed-out applicant routes and blocks failed sessions", () => {
   fake.session = { user: null };
   open("/jobs/applicant");

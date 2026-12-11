@@ -89,6 +89,7 @@ function SignedIn({ children }) {
 function PortalLayout({ children }) {
   const location = useLocation(),
     employer = location.pathname.includes("/employer"),
+    directory = /^\/jobs\/?$/.test(location.pathname),
     { user } = useSession();
   return (
     <div className="jobs-portal container">
@@ -114,7 +115,7 @@ function PortalLayout({ children }) {
           <ArrowRight size={16} />
         </Link>
       </div>
-      <nav className="jobs-local-nav" aria-label="Jobs workspace">
+      {!directory && <nav className="jobs-local-nav" aria-label="Jobs workspace">
         {(employer
           ? [
               ["/jobs/employer", "Overview", LayoutDashboard],
@@ -139,7 +140,7 @@ function PortalLayout({ children }) {
             {label}
           </NavLink>
         ))}
-      </nav>
+      </nav>}
       {children}
     </div>
   );

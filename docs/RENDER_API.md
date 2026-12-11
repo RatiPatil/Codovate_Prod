@@ -12,6 +12,8 @@ For a guided option, download `docs/Create-Render-File.html` from this repositor
 
 The helper requires your own account credentials; it cannot create Firebase private keys or UploadThing tokens on your behalf. The PowerShell alternative follows below.
 
+In the UploadThing app's Settings, enable **Allow Overriding ACL**. Codovate uses public images and private résumé PDFs through different file routes; see [profile upload setup](PROFILE_UPLOADTHING.md). This dashboard setting is required in addition to a valid server token.
+
 Download a Firebase Admin service-account JSON file for **codovate-dev** from [Firebase service accounts](https://console.firebase.google.com/project/codovate-dev/settings/serviceaccounts/adminsdk). Keep it in Downloads, outside the repository. The server uses this credential only to verify Firebase tokens, revoked/disabled status and trusted roles; it does not transfer or create authentication accounts. A dedicated service account with Firebase Authentication Viewer permissions is sufficient for the auth reads, if you manage service-account roles separately.
 
 Have the existing Supabase database password, downloaded `prod-ca-2021.crt`, and the UploadThing **server token** ready. Paste this single PowerShell command. It asks for sensitive values with masked input and writes an ignored private file on your PC; it does not send values to chat or Firebase Secret Manager:

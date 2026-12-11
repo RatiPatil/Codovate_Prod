@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, renderHook, waitFor, act } from "@testing-library/react";
-const state = vi.hoisted(() => ({ uid: "alice", getDocs: vi.fn(), callable: vi.fn(), snapshot: null }));
-vi.mock("../firebase", () => ({ app: null, auth: null, db: {} }));
+const state = vi.hoisted(() => ({ uid: "alice", getDocs: vi.fn(), callable: vi.fn(), snapshot: null, upload: vi.fn(), auth: { currentUser: { uid: "alice", getIdToken: async () => "synthetic-id-token" } } }));
+vi.mock("../firebase", () => ({ app: {}, auth: state.auth, db: {} }));
 vi.mock("../session", () => ({ useSession: () => ({ user: state.uid ? { uid: state.uid } : null }) }));
 vi.mock("firebase/functions", () => ({ getFunctions: vi.fn(), connectFunctionsEmulator: vi.fn(), httpsCallable: () => state.callable }));
 vi.mock("../dataStore", () => ({
@@ -11,8 +11,8 @@ vi.mock("../dataStore", () => ({
   getDocs: (...args) => state.getDocs(...args),
   onSnapshot: (_, callback) => { state.snapshot = callback; return () => {}; },
 }));
-vi.mock("uploadthing/client", () => ({ genUploader: vi.fn() }));
-import { jobListConstraints, normalizeJobSearch, useJobsList, useJobDocument, jobError } from "./jobsApi";
+vi.mock("uploadthing/client", () => ({ genUploader: () => ({ uploadFiles: state.upload }) }));
+import { jobListConstraints, normalizeJobSearch, useJobsList, useJobDocument, jobError, uploadJobFile } from "./jobsApi";
 afterEach(() => { cleanup(); state.uid = "alice"; vi.clearAllMocks(); });
 it("normalizes city and title search and scopes private lists to the authenticated owner", () => {
   expect(normalizeJobSearch("  SolAPur  ")).toBe("solapur");
@@ -46,4 +46,16 @@ it("does not carry a private document into the next signed-in account", async ()
 });
 it("reports a quota failure without implying an empty jobs directory", () => {
   expect(jobError({ code: "resource-exhausted" })).toMatch(/usage limit/);
+});
+it("reports the ingest access-setting failure without returning an asset to save", async () => {
+  state.upload.mockRejectedValueOnce({ code: "UPLOAD_FAILED", message: "XHR failed 400", data: { error: "ACL overrides are not allowed" } });
+  await expect(uploadJobFile("profilePhoto", new File(["image"], "avatar.png", { type: "image/png" }))).rejects.toThrow(/access settings/);
+});
+it("returns a verified asset ID and progress after a successful transfer", async () => {
+  state.upload.mockResolvedValueOnce([{ serverData: { assetId: "owned-avatar" } }]);
+  const file = new File(["image"], "avatar.png", { type: "image/png" });
+  const progress = vi.fn();
+  await expect(uploadJobFile("profilePhoto", file, progress)).resolves.toEqual({ assetId: "owned-avatar", name: "avatar.png" });
+  expect(state.upload).toHaveBeenCalledWith("profileAvatar", expect.objectContaining({ files: [file], headers: { Authorization: "Bearer synthetic-id-token" } }));
+  expect(progress).toHaveBeenLastCalledWith(100);
 });

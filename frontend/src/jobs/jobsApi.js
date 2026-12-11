@@ -4,6 +4,7 @@ import { apiRequest, uploadApiUrl } from "../apiTransport";
 import { genUploader } from "uploadthing/client";
 import { app, auth, db } from "../firebase";
 import { useSession } from "../session";
+import { uploadErrorMessage } from "./uploadErrors";
 
 const PAGE_SIZE = 20;
 const scopes = { public: "jobPosts", employer: "jobPosts", applications: "jobApplications", received: "jobApplications", saved: "jobBookmarks" };
@@ -45,10 +46,15 @@ export async function uploadJobFile(kind, file, onProgress = () => {}) {
   } else if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Choose a JPG, PNG or WebP image.");
   const token = await user.getIdToken();
   const uploader = genUploader({ url: uploadApiUrl() });
-  const files = await uploader.uploadFiles(endpoint, {
-    files: [file], headers: { Authorization: `Bearer ${token}` },
-    onUploadProgress: ({ totalProgress }) => onProgress(totalProgress),
-  });
+  let files;
+  try {
+    files = await uploader.uploadFiles(endpoint, {
+      files: [file], headers: { Authorization: `Bearer ${token}` },
+      onUploadProgress: ({ totalProgress }) => onProgress(totalProgress),
+    });
+  } catch (error) {
+    throw new Error(uploadErrorMessage(error));
+  }
   if (auth.currentUser?.uid !== user.uid) throw new Error("Your account changed during the upload. Please sign in and retry.");
   const data = files[0]?.serverData;
   if (!data?.assetId) throw new Error("The upload could not be confirmed. Please retry.");
