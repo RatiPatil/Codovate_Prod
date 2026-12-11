@@ -11,6 +11,8 @@ export function uploadErrorMessage(error) {
     else if (data.error && typeof data.error === "object") fields.push(data.error.code, data.error.message);
   }
   const reason = fields.filter((value) => typeof value === "string").map((value) => value.slice(0, 1000)).join(" ");
+  if (/private files are not allowed for free apps/i.test(reason))
+    return "Private résumé uploads are currently unavailable. You can use the résumé link option or contact Codovate support.";
   if (/\bacl\b|access.control|overrid.{0,30}(private|public|permission)/i.test(reason))
     return "The file service rejected this upload's access settings. Please contact Codovate support to enable uploads.";
   if (/quota|storage.limit|billing|payment|app.{0,20}(paused|disabled)/i.test(reason))

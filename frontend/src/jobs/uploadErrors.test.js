@@ -3,6 +3,7 @@ import { UploadThingError } from "uploadthing/server";
 import { uploadErrorMessage } from "./uploadErrors";
 
 it.each([
+  [{ error: "Private files are not allowed for free apps. Upgrade your app to a paid tier to enable private files." }, /Private résumé uploads are currently unavailable.*résumé link/],
   [{ error: "ACL overrides are not allowed" }, /access settings/],
   [{ code: "STORAGE_QUOTA_EXCEEDED" }, /upload limit/],
   [{ error: { code: "FILE_TOO_LARGE" } }, /file size/],

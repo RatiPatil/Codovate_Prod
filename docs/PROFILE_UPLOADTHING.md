@@ -21,6 +21,14 @@ Supabase PostgreSQL, in the private `codovate` schema.
 
 ## Required UploadThing app setting
 
+The UploadThing app must be on a plan that supports **private files** for PDF
+résumés. Its free plan rejects these transfers with: "Private files are not
+allowed for free apps. Upgrade your app to a paid tier to enable private files."
+An app-owner billing change is required to enable this provider feature;
+redeploying the website, changing SQL tables or enabling ACL overrides cannot
+enable private files on the free plan. Until private uploads are available,
+students can use the existing résumé link option.
+
 These routes explicitly request `public-read` access for images and `private`
 access for résumés. In the same UploadThing app that issued the Render service's
 `UPLOADTHING_TOKEN`, open **Settings** and enable **Allow Overriding ACL**.
