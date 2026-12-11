@@ -1,0 +1,10 @@
+import { readFile,writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+const core=(await readFile(new URL('./render-file-core.mjs',import.meta.url),'utf8')).replace(/^export /gm,'');
+const ui=await readFile(new URL('./render-file-ui.js',import.meta.url),'utf8');
+const script=`\n'use strict';\n${core}\n${ui}\n`;
+const hash='sha256-'+createHash('sha256').update(script).digest('base64');
+const template=await readFile(new URL('./render-file-page.html',import.meta.url),'utf8');
+const html=template.replace('{{SCRIPT_HASH}}',hash).replace('\n{{SCRIPT}}\n',script);
+await writeFile(new URL('../docs/Create-Render-File.html',import.meta.url),html);
+console.log('Created docs/Create-Render-File.html. The helper contains no private credentials.');

@@ -26,6 +26,7 @@
     "data:configure": "node scripts/configure-postgres-api.mjs",
     "data:deploy": "node scripts/deploy-supabase-data.mjs",
     "data:render:env": "node scripts/prepare-render-env.mjs",
-    "data:deploy:render": "node scripts/deploy-render-api.mjs"
+    "data:deploy:render": "node scripts/deploy-render-api.mjs",
+    "data:render:file": "node scripts/build-render-file-creator.mjs"
   }
 }

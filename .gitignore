@@ -30,3 +30,6 @@ student-import-private/
 
 # Downloaded Firebase Admin credentials (keep them outside the repository)
 *firebase-adminsdk*.json
+
+# Downloaded private file from the offline Render helper
+codovate-render.env

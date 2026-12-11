@@ -8,6 +8,10 @@ In Supabase's schema dropdown, change **public → codovate**. The `public` sche
 
 ## 2. Prepare the three private server settings locally
 
+For a guided option, download `docs/Create-Render-File.html` from this repository and open the downloaded file directly in Chrome. It explains how to obtain the Firebase service-account JSON and UploadThing server token, lets you choose the JSON/certificate files, and asks for the database password and token. Click **Create and download codovate-render.env**, then select that downloaded file in Render's **Add from .env → Choose a file** dialog. The helper sends no network requests and stores no entries in browser storage. It contains no built-in credentials. Keep the generated file private.
+
+The helper requires your own account credentials; it cannot create Firebase private keys or UploadThing tokens on your behalf. The PowerShell alternative follows below.
+
 Download a Firebase Admin service-account JSON file for **codovate-dev** from [Firebase service accounts](https://console.firebase.google.com/project/codovate-dev/settings/serviceaccounts/adminsdk). Keep it in Downloads, outside the repository. The server uses this credential only to verify Firebase tokens, revoked/disabled status and trusted roles; it does not transfer or create authentication accounts. A dedicated service account with Firebase Authentication Viewer permissions is sufficient for the auth reads, if you manage service-account roles separately.
 
 Have the existing Supabase database password, downloaded `prod-ca-2021.crt`, and the UploadThing **server token** ready. Paste this single PowerShell command. It asks for sensitive values with masked input and writes an ignored private file on your PC; it does not send values to chat or Firebase Secret Manager:
