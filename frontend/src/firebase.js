@@ -1,7 +1,5 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, connectAuthEmulator } from "firebase/auth";
-import { getFirestore, connectFirestoreEmulator } from "firebase/firestore";
-import { getStorage, connectStorageEmulator } from "firebase/storage";
 const env = import.meta.env;
 const config = {
   apiKey: env.VITE_FIREBASE_API_KEY,
@@ -13,15 +11,14 @@ const config = {
 };
 export const configured =
   env.VITE_FIREBASE_ENABLED === "true" &&
-  Object.values(config).every(
+  [config.apiKey, config.authDomain, config.projectId, config.appId].every(
     (v) => typeof v === "string" && v.trim() && !v.includes("YOUR_"),
   );
 export const app = configured ? initializeApp(config) : null;
 export const auth = app ? getAuth(app) : null;
-export const db = app ? getFirestore(app) : null;
-export const storage = app ? getStorage(app) : null;
+export const db = app ? Object.freeze({ provider: "supabase-postgresql" }) : null;
+// Files are uploaded through the authenticated UploadThing API.
+export const storage = null;
 if (app && env.DEV && env.VITE_USE_EMULATORS === "true") {
   connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
-  connectFirestoreEmulator(db, "127.0.0.1", 8080);
-  connectStorageEmulator(storage, "127.0.0.1", 9199);
 }

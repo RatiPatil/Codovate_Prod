@@ -1,8 +1,8 @@
 import { beforeEach, it, expect, vi } from "vitest";
 const f = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn(), command: vi.fn() }));
 vi.mock("./firebase", () => ({ db: {}, configured: true }));
-vi.mock("firebase/firestore", async () => ({
-  ...(await vi.importActual("firebase/firestore")),
+vi.mock("./dataStore", async () => ({
+  ...(await vi.importActual("./dataStore")),
   doc: (_, name, id) => name + "/" + id,
   serverTimestamp: () => "SERVER",
   runTransaction: (_, fn) => fn({ get: f.get, set: f.set }),

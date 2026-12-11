@@ -4,7 +4,7 @@ import {
   runTransaction,
   writeBatch,
   serverTimestamp,
-} from "firebase/firestore";
+} from "./dataStore";
 import { db } from "./firebase";
 import { teamInput, teamSnapshot, teamListing } from "./projectTeamDomain";
 export {

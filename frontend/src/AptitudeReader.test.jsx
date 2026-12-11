@@ -12,7 +12,7 @@ vi.mock("./session", () => ({
   useSession: () => ({ user: fake.uid ? { uid: fake.uid } : null }),
 }));
 vi.mock("./firebase", () => ({ db: {} }));
-vi.mock("firebase/firestore", () => ({
+vi.mock("./dataStore", () => ({
   doc: (...x) => x,
   getDoc: (...x) => fake.read(...x),
   setDoc: (...x) => fake.write(...x),

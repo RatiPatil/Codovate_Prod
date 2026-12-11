@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { doc, onSnapshot } from "firebase/firestore";
+import { doc, onSnapshot } from "./dataStore";
 import { db } from "./firebase";
 export function FeedStatus({ feed }) {
   if (!feed.error && !feed.loading && !feed.cached) return null;

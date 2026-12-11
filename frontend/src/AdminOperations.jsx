@@ -6,7 +6,7 @@ import {
   query,
   limit,
   getDocsFromServer,
-} from "firebase/firestore";
+} from "./dataStore";
 import { auth, db, configured } from "./firebase";
 import { useSession } from "./session";
 import { withTimeout } from "./authSupport";
@@ -220,10 +220,10 @@ export function AdminSystem() {
         getDocsFromServer(query(collection(db, "opportunities"), limit(1))),
         "admin/check-timeout",
       );
-      setStatus("Live Firestore read succeeded.");
+      setStatus("Live PostgreSQL read succeeded.");
     } catch {
       setError(
-        "Firestore could not be reached. Check your connection, account access and deployed rules.",
+        "The application database could not be reached. Check your connection and account access.",
       );
     } finally {
       setBusy(false);
@@ -248,7 +248,7 @@ export function AdminSystem() {
           </div>
           <div>
             <dt>Database</dt>
-            <dd>Cloud Firestore</dd>
+            <dd>Supabase PostgreSQL</dd>
           </div>
         </dl>
         <a
@@ -269,7 +269,7 @@ export function AdminSystem() {
           does not prove the service is reachable.
         </p>
         <button className="button" disabled={!db || busy} onClick={check}>
-          {busy ? "Checking…" : "Check Firestore connection"}
+          {busy ? "Checking…" : "Check database connection"}
         </button>
         {status && <p role="status">{status}</p>}
         {error && <p role="alert">{error}</p>}

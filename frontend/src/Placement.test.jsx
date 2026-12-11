@@ -17,7 +17,7 @@ vi.mock("./firebase", () => ({ db: {} }));
 vi.mock("./session", () => ({
   useSession: () => ({ user: { uid: "operator" }, admin: fake.admin }),
 }));
-vi.mock("firebase/firestore", () => ({
+vi.mock("./dataStore", () => ({
   collection: vi.fn(),
   query: vi.fn(),
   where: vi.fn(),

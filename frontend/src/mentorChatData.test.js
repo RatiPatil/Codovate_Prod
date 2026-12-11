@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 const mock = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }));
 vi.mock("./firebase", () => ({ db: {} }));
-vi.mock("firebase/firestore", () => ({
+vi.mock("./dataStore", () => ({
   collection: (...a) => a.slice(1).join("/"),
   doc: (...a) => a.slice(1).join("/"),
   serverTimestamp: () => "SERVER",

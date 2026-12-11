@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { visibleSkills } from "./profileSkills";
 import { useEffect, useState, useRef } from "react";
-import { doc, onSnapshot } from "firebase/firestore";
+import { doc, onSnapshot } from "./dataStore";
 import { db } from "./firebase";
 import { useTeamFeed, connectMember } from "./teamHubData";
 import {

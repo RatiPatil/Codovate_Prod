@@ -9,7 +9,7 @@ vi.mock("./firebase", () => ({
   db: {},
   auth: { currentUser: { uid: "alice" } },
 }));
-vi.mock("firebase/firestore", () => ({
+vi.mock("./dataStore", () => ({
   collection: (_db, ...path) => path.join("/"),
   doc: (_db, ...path) => path.join("/"),
   serverTimestamp: () => "SERVER",

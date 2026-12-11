@@ -66,7 +66,7 @@ import {
   Timestamp,
   query,
   limit,
-} from "firebase/firestore";
+} from "./dataStore";
 import { auth, db, configured } from "./firebase";
 import { useSession } from "./session";
 import { withTimeout, safeReturnPath } from "./authSupport";
@@ -840,7 +840,7 @@ function Details({ catalog }) {
           </div>
           {!configured && (
             <Notice kind="info">
-              Preview listing. Connect Firebase to enable applications.
+              Preview listing. Connect your account and application database to enable applications.
             </Notice>
           )}
           <h2>About the opportunity</h2>
@@ -1950,7 +1950,7 @@ function Setup() {
       setResult({
         ok: true,
         message:
-          "Live Firestore read succeeded for " +
+          "Live PostgreSQL read succeeded for " +
           projectId +
           ". No data was written.",
       });
@@ -1963,11 +1963,10 @@ function Setup() {
   }
   return (
     <div className="container section setup-page">
-      <span className="eyebrow blue">FIREBASE CONNECTION</span>
+      <span className="eyebrow blue">APPLICATION CONNECTION</span>
       <h1>Project setup.</h1>
       <p>
-        Project: <strong>{projectId}</strong>. Authentication, Firestore and
-        private résumé storage.
+        Firebase sign-in: <strong>{projectId}</strong>. Application data uses Supabase PostgreSQL; file uploads use UploadThing.
       </p>
       <div className="panel">
         <h2>Connection status</h2>
@@ -1981,7 +1980,7 @@ function Setup() {
           disabled={!configured || checking}
           onClick={checkDatabase}
         >
-          {checking ? "Checking Firestore…" : "Check live Firestore"}
+          {checking ? "Checking database…" : "Check live database"}
           <ShieldCheck size={16} />
         </button>
         {result && (
@@ -1989,21 +1988,20 @@ function Setup() {
             {result.message}
           </Notice>
         )}
-        <h2>1. Connect and deploy database protections</h2>
+        <h2>1. Configure sign-in</h2>
         <p>From the repository folder, run:</p>
-        <pre>npm run firebase:setup</pre>
+        <pre>npm.cmd run firebase:configure</pre>
         <p>
-          Sign in with the Google account that owns {projectId}. Setup fetches
-          the correct web configuration, saves the ignored local environment
-          file, and deploys the included Firestore rules, indexes and Storage
-          rules. It does not import sample data or deploy the website.
+          Use the existing Firebase project and Google sign-in provider.
+          Keep database passwords and server credentials outside the browser.
         </p>
-        <h2>2. Enable the Firebase services</h2>
+        <h2>2. Connect the application database</h2>
         <p>
-          In Firebase Console, create the Firestore database and Storage bucket
-          if needed. Enable Google and Email/Password in Authentication. Use{" "}
-          <code>localhost</code> as an authorized domain.
+          Follow docs/SUPABASE_DATA.md to apply the fresh Supabase schema,
+          configure the PostgreSQL server secret, and deploy the API before Hosting.
+          Existing authentication users stay in Firebase.
         </p>
+        <pre>npm.cmd run data:setup</pre>
         <h2>3. Start and verify</h2>
         <pre>npm run dev</pre>
         <p>

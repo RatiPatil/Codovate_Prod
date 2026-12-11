@@ -162,3 +162,7 @@ The expanded Teams module adds opt-in profile details, filters, saved dismissals
 ### Phone OTP sign-in
 
 Phone SMS login is available at `/phone-login` using the existing theme. It requires Firebase Phone provider, authorized production domains, SMS region settings, and deployment of the updated Firestore rules. Phone-only accounts have an empty email and a separate UID unless their provider is linked to an existing account. See [PHONE_OTP_LOGIN.md](docs/PHONE_OTP_LOGIN.md) for deployment and verification steps.
+
+## Fresh application database
+
+Application records now use Supabase PostgreSQL through an authenticated server API; Firebase retains sign-in and existing UIDs. No old Firestore data or authentication users are copied. See [fresh schema setup, server secrets and deployment](docs/SUPABASE_DATA.md) before deploying this version.

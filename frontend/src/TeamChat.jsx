@@ -23,7 +23,7 @@ import {
   onSnapshot,
   getDocs,
   startAfter,
-} from "firebase/firestore";
+} from "./dataStore";
 import { db } from "./firebase";
 import { useSession } from "./session";
 import {

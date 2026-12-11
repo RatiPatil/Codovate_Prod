@@ -9,7 +9,7 @@ import {
   serverTimestamp,
   setDoc,
   deleteDoc,
-} from "firebase/firestore";
+} from "./dataStore";
 import { db, configured } from "./firebase";
 import { mergeOpportunityCatalog } from "./externalCatalog";
 import { httpsLink } from "./communityData";

@@ -4,7 +4,7 @@ const state = vi.hoisted(() => ({ uid: "alice", getDocs: vi.fn(), callable: vi.f
 vi.mock("../firebase", () => ({ app: null, auth: null, db: {} }));
 vi.mock("../session", () => ({ useSession: () => ({ user: state.uid ? { uid: state.uid } : null }) }));
 vi.mock("firebase/functions", () => ({ getFunctions: vi.fn(), connectFunctionsEmulator: vi.fn(), httpsCallable: () => state.callable }));
-vi.mock("firebase/firestore", () => ({
+vi.mock("../dataStore", () => ({
   collection: (_, name) => name, doc: (_, collection, id) => ({ collection, id }),
   documentId: () => "__name__", where: (...args) => ({ where: args }), orderBy: (...args) => ({ orderBy: args }),
   limit: (n) => ({ limit: n }), startAfter: (cursor) => ({ cursor }), query: (...args) => args,

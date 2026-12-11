@@ -6,7 +6,7 @@ import {
   deleteDoc,
   runTransaction,
   serverTimestamp,
-} from "firebase/firestore";
+} from "./dataStore";
 import { db } from "./firebase";
 import { skillInputError } from "./domain";
 

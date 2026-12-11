@@ -6,7 +6,7 @@ import {
   runTransaction,
   serverTimestamp,
   Timestamp,
-} from "firebase/firestore";
+} from "./dataStore";
 import { db } from "./firebase";
 import { httpsLink } from "./communityData";
 export const mentorTopics = [

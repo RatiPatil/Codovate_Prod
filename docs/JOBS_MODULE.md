@@ -167,3 +167,7 @@ verify callback delivery in a controlled development setup.
 Unconfigured UploadThing and real provider upload/download behavior require an
 operator acceptance check with the deployed secret. No fake uploads or demo
 applicants stand in for this check.
+
+## Data backend update
+
+The jobs API and upload metadata now use Supabase PostgreSQL. Follow [fresh Supabase setup](SUPABASE_DATA.md) and use `npm run data:deploy` to deploy the PostgreSQL-backed API before Hosting. Earlier Firestore rule/index deployment steps below apply to the previous backend. Firebase authentication and UploadThing remain.

@@ -6,7 +6,7 @@ const state = vi.hoisted(() => ({
   delete: vi.fn(),
 }));
 vi.mock("./firebase", () => ({ db: {}, auth: {}, configured: true }));
-vi.mock("firebase/firestore", async (importOriginal) => ({
+vi.mock("./dataStore", async (importOriginal) => ({
   ...(await importOriginal()),
   doc: (_db, collection, uid) => ({ collection, uid }),
   serverTimestamp: () => "server-time",

@@ -140,7 +140,7 @@ function NotificationScreen({ manage }) {
         In-app notifications only.
       </p>
       {!configured && (
-        <p className="notice">Connect Firebase to use notifications.</p>
+        <p className="notice">Connect your account and application database to use notifications.</p>
       )}
       <div className="updates-list">
         {data.items.map((n) => (
@@ -227,7 +227,7 @@ export function AdminOverview({ open }) {
     [
       "system",
       "System settings",
-      "Check configuration and live Firestore connectivity.",
+      "Check configuration and live database connectivity.",
     ],
     ["listings", "Opportunities", "Edit, publish and close listings."],
     [

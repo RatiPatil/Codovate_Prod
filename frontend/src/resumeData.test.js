@@ -43,7 +43,7 @@ it("opens private UploadThing PDFs through authorized signed downloads", async (
   expect(await resumeDownloadUrl({ resumeId: "resume1" }, { applicationId: "alice_role", applicationSource: "platform" })).toBe("https://files.example/short-lived.pdf");
   expect(mock.open).toHaveBeenCalledWith("resume1", "alice_role", "platform");
 });
-it("keeps existing saved links and old Firebase PDFs readable", async () => {
+it("keeps saved links and requests a fresh upload for legacy file paths", async () => {
   expect(await resumeDownloadUrl({ resumeUrl: "https://provider.example/resume", resumePath: "resumes/alice/resume.pdf" })).toBe("https://provider.example/resume");
-  expect(await resumeDownloadUrl({ resumePath: "resumes/alice/resume.pdf" })).toBe("https://files.example/saved.pdf");
+  await expect(resumeDownloadUrl({ resumePath: "resumes/alice/resume.pdf" })).rejects.toThrow("Upload your PDF");
 });

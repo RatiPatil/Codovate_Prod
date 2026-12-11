@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { collection, query, where, Timestamp, getCountFromServer } from "firebase/firestore";
+import { collection, query, where, Timestamp, getCountFromServer } from "./dataStore";
 import { db, configured } from "./firebase";
 import { types } from "./domain";
 import { withTimeout } from "./authSupport";

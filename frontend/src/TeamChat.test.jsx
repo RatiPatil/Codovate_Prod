@@ -11,7 +11,7 @@ vi.mock("./teamHubData", () => ({
   sendTeamMessage: vi.fn(),
   revokeGroupInvite: vi.fn(),
 }));
-vi.mock("firebase/firestore", () => ({
+vi.mock("./dataStore", () => ({
   doc: (_db, ...p) => ({ path: p.join("/") }),
   collection: (_db, ...p) => p.join("/"),
   query: (path) => ({ path }),

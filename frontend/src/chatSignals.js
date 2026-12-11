@@ -1,4 +1,4 @@
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc, serverTimestamp } from "./dataStore";
 import { db } from "./firebase";
 export const TYPING_VISIBLE_MS = 6000;
 export async function setChatTyping(roomId, uid, active) {

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { collection, doc } from "firebase/firestore";
+import { collection, doc } from "./dataStore";
 import {
   ListTodo,
   Plus,

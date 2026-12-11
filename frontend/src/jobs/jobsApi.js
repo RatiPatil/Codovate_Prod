@@ -1,15 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { collection, doc, documentId, getDocs, limit, onSnapshot, orderBy, query, startAfter, where } from "firebase/firestore";
-import { connectFunctionsEmulator, getFunctions, httpsCallable } from "firebase/functions";
+import { collection, doc, documentId, getDocs, limit, onSnapshot, orderBy, query, startAfter, where } from "../dataStore";
+import { apiRequest, uploadApiUrl } from "../apiTransport";
 import { genUploader } from "uploadthing/client";
 import { app, auth, db } from "../firebase";
 import { useSession } from "../session";
 
 const PAGE_SIZE = 20;
-const functions = app ? getFunctions(app, "asia-south1") : null;
-if (functions && import.meta.env.DEV && import.meta.env.VITE_USE_EMULATORS === "true") {
-  connectFunctionsEmulator(functions, "127.0.0.1", 5001);
-}
 const scopes = { public: "jobPosts", employer: "jobPosts", applications: "jobApplications", received: "jobApplications", saved: "jobBookmarks" };
 const readableCollections = new Set(["jobPosts", "jobApplicantProfiles", "jobEmployerProfiles", "jobBookmarks"]);
 export const normalizeJobSearch = (value) => String(value || "").normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
@@ -24,18 +20,17 @@ export function jobError(error) {
   return error?.message || "Could not complete this request. Please try again.";
 }
 function requireAccount() {
-  if (!auth?.currentUser || !functions) throw new Error("Sign in to your Codovate account to continue.");
+  if (!auth?.currentUser || !app) throw new Error("Sign in to your Codovate account to continue.");
   return auth.currentUser;
 }
 export async function jobsCommand(action, values = {}) {
   requireAccount();
-  const response = await httpsCallable(functions, "jobsCommand", { timeout: 30000 })({ ...values, action });
-  return response.data;
+  return apiRequest("jobsCommand", { ...values, action });
 }
 export async function openJobResume(resumeId, applicationId, applicationSource) {
   requireAccount();
-  const response = await httpsCallable(functions, "jobsResumeDownload", { timeout: 30000 })({ resumeId, ...(applicationId ? { applicationId } : {}), ...(applicationSource ? { applicationSource } : {}) });
-  const url = new URL(response.data.url);
+  const response = await apiRequest("jobsResumeDownload", { resumeId, ...(applicationId ? { applicationId } : {}), ...(applicationSource ? { applicationSource } : {}) });
+  const url = new URL(response.url);
   if (url.protocol !== "https:") throw new Error("Could not open this résumé securely.");
   return url.href;
 }
@@ -49,7 +44,7 @@ export async function uploadJobFile(kind, file, onProgress = () => {}) {
     if (file.type !== "application/pdf" || !/\.pdf$/i.test(file.name) || await file.slice(0, 5).text() !== "%PDF-") throw new Error("Choose a valid PDF résumé.");
   } else if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Choose a JPG, PNG or WebP image.");
   const token = await user.getIdToken();
-  const uploader = genUploader({ url: new URL("/api/jobs-uploads", window.location.origin) });
+  const uploader = genUploader({ url: uploadApiUrl() });
   const files = await uploader.uploadFiles(endpoint, {
     files: [file], headers: { Authorization: `Bearer ${token}` },
     onUploadProgress: ({ totalProgress }) => onProgress(totalProgress),
@@ -94,7 +89,7 @@ export function useJobsList({ scope = "public", jobId, filters = {} } = {}) {
     if (cursors.current.key !== key) cursors.current = { key, pages: [] };
     setState({ key, items: [], loading: true, error: null, hasNext: false });
     if (!db || (scope !== "public" && !user)) {
-      setState({ key, items: [], loading: false, error: !db ? new Error("Connect Firebase to browse employer-posted jobs.") : null, hasNext: false });
+      setState({ key, items: [], loading: false, error: !db ? new Error("Connect your account and application database to browse employer-posted jobs.") : null, hasNext: false });
       return;
     }
     async function load() {

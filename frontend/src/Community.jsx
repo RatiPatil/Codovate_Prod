@@ -15,7 +15,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { configured, db } from "./firebase";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc } from "./dataStore";
 import { withTimeout } from "./authSupport";
 import { useSession } from "./session";
 import { useCareerPage } from "./careerData";
@@ -427,7 +427,7 @@ function ProjectsScreen({ manage = false }) {
           <Feedback error={error} message={message} />
           {!configured && (
             <p className="notice">
-              Connect Firebase to save projects and browse the student showcase.
+              Connect your account and application database to save projects and browse the student showcase.
             </p>
           )}
           {editor && (
@@ -1078,7 +1078,7 @@ export function ProjectDetails() {
       {!configured ? (
         <div className="career-empty">
           <Code2 />
-          <h1>Connect Firebase to view student projects.</h1>
+          <h1>Connect your account and application database to view student projects.</h1>
           <Link className="button secondary" to="/setup">
             View setup steps
           </Link>

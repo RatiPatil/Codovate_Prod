@@ -2,7 +2,7 @@ import { it, expect, vi, afterEach } from "vitest";
 import { render, screen, act, cleanup } from "@testing-library/react";
 const fake = vi.hoisted(() => ({ next: null, fail: null, stop: vi.fn() }));
 vi.mock("./firebase", () => ({ db: {} }));
-vi.mock("firebase/firestore", () => ({ doc: vi.fn(), onSnapshot: (_r,_o,next,fail) => { fake.next=next; fake.fail=fail; return fake.stop; } }));
+vi.mock("./dataStore", () => ({ doc: vi.fn(), onSnapshot: (_r,_o,next,fail) => { fake.next=next; fake.fail=fail; return fake.stop; } }));
 import { CommunityCount } from "./CommunityCount";
 afterEach(cleanup);
 window.matchMedia = () => ({ matches: true });

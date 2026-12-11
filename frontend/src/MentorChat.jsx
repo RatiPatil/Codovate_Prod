@@ -5,7 +5,7 @@ import {
   orderBy,
   limit,
   onSnapshot,
-} from "firebase/firestore";
+} from "./dataStore";
 import { MessageCircle, Send } from "lucide-react";
 import { db } from "./firebase";
 import { useSession } from "./session";

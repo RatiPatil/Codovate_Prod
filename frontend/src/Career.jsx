@@ -353,7 +353,7 @@ export function ResourceLibrary({ manage = false }) {
       )}
       {!configured && (
         <p className="notice">
-          Connect Firebase to publish and browse learning resources.
+          Connect your account and application database to publish and browse learning resources.
         </p>
       )}
       <div className="library-filters">

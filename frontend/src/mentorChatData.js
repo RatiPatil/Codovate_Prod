@@ -3,7 +3,7 @@ import {
   doc,
   runTransaction,
   serverTimestamp,
-} from "firebase/firestore";
+} from "./dataStore";
 import { db } from "./firebase";
 import { withTimeout } from "./authSupport";
 export const mentorMessageId = (bookingId) =>

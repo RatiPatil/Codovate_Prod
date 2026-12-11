@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { collection, onSnapshot } from "firebase/firestore";
+import { collection, onSnapshot } from "./dataStore";
 import { Search, Users } from "lucide-react";
 import { db } from "./firebase";
 import { useSession } from "./session";
@@ -116,7 +116,7 @@ export function AdminUserDirectory({ selectUser }) {
         </div>
       </div>
       {!db ? (
-        <p className="notice">Connect Firebase to load registered users.</p>
+        <p className="notice">Connect your account and application database to load registered users.</p>
       ) : state.error ? (
         <p role="alert">{state.error}</p>
       ) : !ready || state.loading ? (

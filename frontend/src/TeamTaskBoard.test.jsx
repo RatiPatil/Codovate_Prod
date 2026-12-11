@@ -14,7 +14,7 @@ const fake = vi.hoisted(() => ({
   remove: vi.fn(),
 }));
 vi.mock("./firebase", () => ({ db: {} }));
-vi.mock("firebase/firestore", () => ({
+vi.mock("./dataStore", () => ({
   collection: () => ({}),
   doc: () => ({ id: "retry-id" }),
   runTransaction: vi.fn(),

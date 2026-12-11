@@ -3,7 +3,7 @@ import { render, screen, fireEvent, act, cleanup } from "@testing-library/react"
 const fake = vi.hoisted(() => ({ listeners: {}, stops: [], admin: true }));
 vi.mock("./firebase", () => ({db:{}}));
 vi.mock("./session",()=>({useSession:()=>({user:{uid:"operator"},admin:fake.admin})}));
-vi.mock("firebase/firestore",()=>({collection:(_db,path)=>path,onSnapshot:(path,_opts,next,fail)=>{fake.listeners[path]={next,fail};const stop=vi.fn();fake.stops.push(stop);return stop;}}));
+vi.mock("./dataStore",()=>({collection:(_db,path)=>path,onSnapshot:(path,_opts,next,fail)=>{fake.listeners[path]={next,fail};const stop=vi.fn();fake.stops.push(stop);return stop;}}));
 import { AdminLiveSummary } from "./AdminLiveSummary";
 afterEach(()=>{cleanup();fake.listeners={};fake.stops=[];fake.admin=true;});
 it("updates live summaries, opens modules and unsubscribes",()=>{

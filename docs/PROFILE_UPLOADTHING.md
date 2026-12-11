@@ -49,3 +49,7 @@ to `https://codovate.in/api/jobs-uploads`.
 The integration is tested with synthetic files and provider callbacks. A real
 upload/download acceptance check requires the deployed functions and secret.
 See [JOBS_MODULE.md](./JOBS_MODULE.md) for the shared service deployment details.
+
+## Data backend update
+
+Profile and UploadThing metadata now use the PostgreSQL API. Firebase Storage file paths are not read in the fresh-data configuration. Follow [Supabase setup](SUPABASE_DATA.md) for the required database/API deployment.

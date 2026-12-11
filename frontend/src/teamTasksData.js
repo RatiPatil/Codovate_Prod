@@ -3,7 +3,7 @@ import {
   doc,
   runTransaction,
   serverTimestamp,
-} from "firebase/firestore";
+} from "./dataStore";
 import { db } from "./firebase";
 export const taskStates = { todo: "To do", doing: "In progress", done: "Done" };
 export function taskInput(raw, members) {

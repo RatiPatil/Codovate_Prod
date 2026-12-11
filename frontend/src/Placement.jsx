@@ -10,7 +10,7 @@ import {
   updateDoc,
   doc,
   serverTimestamp,
-} from "firebase/firestore";
+} from "./dataStore";
 import { db } from "./firebase";
 import { useSession } from "./session";
 import { withTimeout } from "./authSupport";
@@ -51,7 +51,7 @@ export function Placement({ manage = false }) {
       return;
     }
     if (!db) {
-      setError("Connect Firebase to access placement materials.");
+      setError("Connect your account and application database to access placement materials.");
       setLoading(false);
       return;
     }
@@ -78,7 +78,7 @@ export function Placement({ manage = false }) {
       .catch(() => {
         if (active)
           setError(
-            "Could not load placement content. Check your connection and deployed Firestore rules.",
+            "Could not load placement content. Check your connection and application API.",
           );
       })
       .finally(() => {
@@ -159,7 +159,7 @@ export function Placement({ manage = false }) {
     } catch (e) {
       setError(
         e.code
-          ? "Could not save. Check your connection, administrator access and Firestore rules."
+          ? "Could not save. Check your connection and administrator access."
           : e.message,
       );
     } finally {
@@ -605,7 +605,7 @@ export function Placement({ manage = false }) {
           )}
           {!db && (
             <p className="notice">
-              The section structure is available. Connect Firebase to load and
+              The section structure is available. Connect your account and application database to load and
               manage lesson content.
             </p>
           )}

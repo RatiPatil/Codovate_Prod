@@ -1,4 +1,4 @@
-import { doc, runTransaction, serverTimestamp } from "firebase/firestore";
+import { doc, runTransaction, serverTimestamp } from "./dataStore";
 import { db } from "./firebase";
 import { httpsLink } from "./communityData";
 

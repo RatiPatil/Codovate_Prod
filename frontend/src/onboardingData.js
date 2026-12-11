@@ -5,7 +5,7 @@ import {
   getDoc,
   runTransaction,
   serverTimestamp,
-} from "firebase/firestore";
+} from "./dataStore";
 import { db } from "./firebase";
 import { discoveryDetails, approvedAvatar } from "./discoveryData";
 import { withTimeout } from "./authSupport";

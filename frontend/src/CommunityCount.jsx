@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { doc, onSnapshot } from "firebase/firestore";
+import { doc, onSnapshot } from "./dataStore";
 import { db } from "./firebase";
 // Temporary owner-requested homepage label during the Firestore quota outage.
 // Set to null to restore the live aggregate. Never write this label to Firestore.

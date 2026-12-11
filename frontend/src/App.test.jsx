@@ -97,15 +97,15 @@ describe("main opportunity catalog without Firebase", () => {
       screen.getByRole("button", { name: "Sign in", exact: true }),
     ).toBeDisabled();
   });
-  it("shows precise Firebase status without claiming a live connection", () => {
+  it("shows authentication/database setup without claiming a live connection", () => {
     renderAt("/setup");
     expect(
-      screen.getByRole("button", { name: "Check live Firestore" }),
+      screen.getByRole("button", { name: "Check live database" }),
     ).toBeDisabled();
     expect(
       screen.getByText(/Local configuration is not loaded/),
     ).toBeInTheDocument();
-    expect(screen.getByText("npm run firebase:setup")).toBeInTheDocument();
+    expect(screen.getByText("npm.cmd run firebase:configure")).toBeInTheDocument();
   });
   it("protects disconnected student and admin workspaces", () => {
     renderAt("/admin");

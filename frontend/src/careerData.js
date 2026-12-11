@@ -13,7 +13,7 @@ import {
   updateDoc,
   deleteDoc,
   serverTimestamp,
-} from "firebase/firestore";
+} from "./dataStore";
 import { db } from "./firebase";
 import { withTimeout } from "./authSupport";
 
@@ -72,7 +72,7 @@ export function resourceInput(data) {
     );
   return value;
 }
-// Each request is bounded. The cursor is an actual Firestore snapshot, never a client offset.
+// Each request is bounded. The cursor is an actual database snapshot, never a client offset.
 export function useCareerPage(
   kind,
   uid,

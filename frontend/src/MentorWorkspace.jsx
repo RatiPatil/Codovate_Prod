@@ -1,6 +1,6 @@
 import MentorChat from "./MentorChat";
 import { useEffect, useState } from "react";
-import { doc, onSnapshot } from "firebase/firestore";
+import { doc, onSnapshot } from "./dataStore";
 import { CheckCircle2, Target, FileText, ArrowUpRight } from "lucide-react";
 import { db } from "./firebase";
 import {
@@ -19,7 +19,7 @@ export default function MentorWorkspace({ booking, manage = false }) {
       setState({
         loading: false,
         data: null,
-        error: "Connect Firebase to open your workspace.",
+        error: "Connect your account and application database to open your workspace.",
       });
       return;
     }

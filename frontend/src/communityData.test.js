@@ -8,7 +8,7 @@ const mock = vi.hoisted(() => ({
   txUpdate: vi.fn(),
 }));
 vi.mock("./firebase", () => ({ db: {} }));
-vi.mock("firebase/firestore", () => ({
+vi.mock("./dataStore", () => ({
   collection: (_, name) => name,
   doc: (...args) =>
     args.length === 1 ? args[0] + "/new" : args.slice(-2).join("/"),

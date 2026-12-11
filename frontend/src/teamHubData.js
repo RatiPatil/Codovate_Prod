@@ -11,7 +11,7 @@ import {
   runTransaction,
   serverTimestamp,
   setDoc,
-} from "firebase/firestore";
+} from "./dataStore";
 import { auth, db } from "./firebase";
 import { withTimeout } from "./authSupport";
 export function useTeamFeed(
@@ -35,7 +35,7 @@ export function useTeamFeed(
       items: [],
       loading: !!db && !!uid && !!path,
       error: !db
-        ? "Firebase is not configured. Open setup to connect this application."
+        ? "Sign-in and the application API are not configured. Open setup to connect this application."
         : "",
       cached: false,
     });
@@ -125,7 +125,7 @@ export function validatedPublicProfile(user, profile) {
   };
 }
 export async function publishMember(user, profile) {
-  if (!db) throw new Error("Connect Firebase first.");
+  if (!db) throw new Error("Connect your account and application database first.");
   await runTransaction(db, async (tx) => {
     const pref = await tx.get(doc(db, "discoveryPreferences", user.uid));
     if (pref.exists())

@@ -9,7 +9,7 @@ import {
   where,
   limit,
   onSnapshot,
-} from "firebase/firestore";
+} from "./dataStore";
 import { db } from "./firebase";
 export const notificationLinks = [
   "",

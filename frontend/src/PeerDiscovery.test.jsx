@@ -18,7 +18,7 @@ const state = vi.hoisted(() => ({
   save: vi.fn(),
 }));
 vi.mock("./firebase", () => ({ db: {} }));
-vi.mock("firebase/firestore", () => ({
+vi.mock("./dataStore", () => ({
   doc: (_db, ...path) => path.join("/"),
   onSnapshot: (_ref, _options, next) => {
     state.emit = next;

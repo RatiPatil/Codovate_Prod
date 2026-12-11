@@ -14,11 +14,16 @@
     "firebase:setup": "node scripts/firebase-setup.mjs",
     "firebase:configure": "node scripts/firebase-setup.mjs --configure-only",
     "test:setup": "node --test scripts/firebase-setup.test.mjs scripts/deploy-onboarding.test.mjs",
-    "deploy": "node scripts/deploy-onboarding.mjs",
+    "deploy": "node scripts/deploy-supabase-data.mjs",
     "discovery:sync": "node scripts/sync-student-discovery.mjs --project=codovate-dev",
     "projects:import": "node scripts/import-project-library.mjs --project=codovate-dev",
     "jobs:setup": "npm --prefix jobs-server ci",
     "jobs:test": "npm --prefix jobs-server test",
-    "jobs:deploy": "node scripts/deploy-jobs.mjs"
+    "jobs:deploy": "node scripts/deploy-supabase-data.mjs",
+    "data:plan": "node scripts/setup-supabase-data.mjs",
+    "data:check": "node scripts/setup-supabase-data.mjs --check",
+    "data:setup": "node scripts/setup-supabase-data.mjs --apply",
+    "data:configure": "node scripts/configure-postgres-api.mjs",
+    "data:deploy": "node scripts/deploy-supabase-data.mjs"
   }
 }

@@ -133,11 +133,11 @@ export function errorMessage(e) {
       "auth/account-exists-with-different-credential":
         "This email already uses another sign-in method. Use the method you originally registered with.",
       "app/check-timeout":
-        "Firebase did not respond in time. Check your connection and the project setup, then retry.",
+        "The application API did not respond in time. Check your connection and retry.",
       "failed-precondition":
-        "Firestore needs its indexes or database setup completed. Run npm run firebase:setup and check Firebase Console.",
+        "The application database is not ready. Complete the Supabase schema and API setup.",
       unavailable:
-        "Firestore is unavailable. Check your internet connection and that the database exists in this project.",
+        "The application database is unavailable. Check your connection and retry.",
       "auth/invalid-credential": "The email or password is incorrect.",
       "auth/email-already-in-use":
         "An account already exists with this email. Please sign in.",
@@ -146,7 +146,7 @@ export function errorMessage(e) {
       "auth/unauthorized-domain":
         "Add localhost to Authentication → Settings → Authorized domains in your new Firebase project.",
       "permission-denied":
-        "Access was denied. Check that the new Firebase security rules are deployed and your role is correct.",
+        "Access was denied. Sign in again and check that your account has access.",
       "auth/operation-not-allowed":
         "Enable this sign-in provider in your new Firebase project.",
       "auth/too-many-requests": "Too many attempts. Please try again later.",

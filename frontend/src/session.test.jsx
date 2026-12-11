@@ -24,7 +24,7 @@ vi.mock("firebase/auth", () => ({
   }),
   signOut: vi.fn(),
 }));
-vi.mock("firebase/firestore", () => ({
+vi.mock("./dataStore", () => ({
   doc: (_db, col, id) => ({ col, id }),
   serverTimestamp: () => ({ serverTime: true }),
   onSnapshot: vi.fn((_, options, callback, failure) => {

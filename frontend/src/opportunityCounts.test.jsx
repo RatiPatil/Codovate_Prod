@@ -2,7 +2,7 @@ import {afterEach,expect,it,vi} from "vitest";
 import {cleanup,renderHook,waitFor} from "@testing-library/react";
 const fake=vi.hoisted(()=>({get:vi.fn(),where:vi.fn((...args)=>args),now:vi.fn(()=>"cutoff")}));
 vi.mock('./firebase',()=>({configured:true,db:{}}));
-vi.mock('firebase/firestore',()=>({collection:()=>"opportunities",query:(...args)=>args,where:fake.where,Timestamp:{now:fake.now},getCountFromServer:fake.get}));
+vi.mock('./dataStore',()=>({collection:()=>"opportunities",query:(...args)=>args,where:fake.where,Timestamp:{now:fake.now},getCountFromServer:fake.get}));
 import {useOpportunityCounts} from './opportunityCounts';
 afterEach(()=>{cleanup();vi.clearAllMocks()});
 it('counts the full published, unexpired category rather than a loaded page',async()=>{

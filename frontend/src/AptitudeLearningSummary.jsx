@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { collection, query, where, limit, getDocs } from "firebase/firestore";
+import { collection, query, where, limit, getDocs } from "./dataStore";
 import { db } from "./firebase";
 import { useSession } from "./session";
 import { withTimeout } from "./authSupport";

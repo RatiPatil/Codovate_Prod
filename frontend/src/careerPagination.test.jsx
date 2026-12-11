@@ -5,7 +5,7 @@ const fake = vi.hoisted(() => ({
   query: vi.fn((...args) => args),
 }));
 vi.mock("./firebase", () => ({ db: {} }));
-vi.mock("firebase/firestore", () => ({
+vi.mock("./dataStore", () => ({
   collection: (_, name) => name,
   query: fake.query,
   where: (...args) => ["where", ...args],

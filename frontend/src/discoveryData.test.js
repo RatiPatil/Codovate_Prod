@@ -5,7 +5,7 @@ const fake = vi.hoisted(() => ({
   update: vi.fn(),
 }));
 vi.mock("./firebase", () => ({ db: {}, auth: {} }));
-vi.mock("firebase/firestore", () => ({
+vi.mock("./dataStore", () => ({
   doc: (_db, ...p) => p.join("/"),
   serverTimestamp: () => "SERVER",
   runTransaction: async (_db, fn) =>

@@ -7,7 +7,7 @@ const fake = vi.hoisted(() => ({
   get: vi.fn(),
 }));
 vi.mock("./firebase", () => ({ db: {} }));
-vi.mock("firebase/firestore", () => ({
+vi.mock("./dataStore", () => ({
   collection: (_db, ...p) => ({ path: p.join("/") }),
   doc: (ref, ...p) =>
     p.length

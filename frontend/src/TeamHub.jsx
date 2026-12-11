@@ -10,7 +10,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import { useSearchParams, Link } from "react-router-dom";
-import { doc, onSnapshot } from "firebase/firestore";
+import { doc, onSnapshot } from "./dataStore";
 import { db } from "./firebase";
 import { useSession } from "./session";
 import { Teams } from "./Community";

@@ -1,7 +1,4 @@
-import { ref, getDownloadURL } from "firebase/storage";
-import { storage } from "./firebase";
 import { httpsLink } from "./communityData";
-import { withTimeout } from "./authSupport";
 export async function validateResumePdf(file) {
   if (!file || file.size === 0 || file.size > 5 * 1024 * 1024 || !/\.pdf$/i.test(file.name) || (file.type && file.type !== "application/pdf"))
     throw new Error("Choose a nonempty PDF résumé of 5 MB or less.");
@@ -32,9 +29,7 @@ export async function resumeDownloadUrl(profile, { applicationId, applicationSou
     const { openJobResume } = await import("./jobs/jobsApi");
     return openJobResume(profile.resumeId, applicationId, applicationSource);
   }
-  // Existing résumé links and previously saved Firebase PDFs remain readable.
-  // New uploads always use UploadThing and private signed downloads.
+  // Link records remain portable; fresh uploads use UploadThing exclusively.
   if (profile?.resumeUrl) return httpsLink(profile.resumeUrl, true);
-  if (!profile?.resumePath || !storage) throw new Error("No saved PDF is available. Upload a PDF or save a résumé link first.");
-  return withTimeout(getDownloadURL(ref(storage, profile.resumePath)), "resume/open-timeout", 15000);
+  throw new Error("No saved PDF is available in the new data store. Upload your PDF or save a résumé link first.");
 }

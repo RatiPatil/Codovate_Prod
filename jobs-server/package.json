@@ -9,13 +9,20 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "check": "node --check src/index.mjs && node --check src/core.mjs && node --check src/uploads.mjs"
+    "check": "node --check src/index.mjs && node --check src/core.mjs && node --check src/uploads.mjs && node --check src/postgres/gateway.mjs && node --check src/postgres/policies.mjs && node --check src/http-server.mjs",
+    "start": "node src/http-server.mjs"
   },
   "dependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "express": "^4.21.2",
     "firebase-admin": "^14.1.0",
     "firebase-functions": "^7.4.0",
+    "pg": "^8.23.1",
     "uploadthing": "^7.7.4",
     "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.16"
   }
 }

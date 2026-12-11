@@ -23,8 +23,8 @@ const state = vi.hoisted(() => ({
   read: vi.fn(),
 }));
 vi.mock("./firebase", () => ({ configured: true, db: {} }));
-vi.mock("firebase/firestore", async () => ({
-  ...(await vi.importActual("firebase/firestore")),
+vi.mock("./dataStore", async () => ({
+  ...(await vi.importActual("./dataStore")),
   getDoc: state.read,
   doc: (_, collection, id) => collection + "/" + id,
 }));

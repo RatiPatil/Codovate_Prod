@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 vi.mock("./firebase", () => ({ db: {} }));
 const write = vi.hoisted(() => vi.fn());
-vi.mock("firebase/firestore", () => ({
+vi.mock("./dataStore", () => ({
   doc: (_db, ...path) => path.join("/"),
   setDoc: write,
   serverTimestamp: () => "SERVER",

@@ -14,7 +14,7 @@ const fake = vi.hoisted(() => ({
 }));
 vi.mock("./session", () => ({ useSession: () => fake.session }));
 vi.mock("./firebase", () => ({ db: {} }));
-vi.mock("firebase/firestore", () => ({
+vi.mock("./dataStore", () => ({
   collection: vi.fn(),
   onSnapshot: vi.fn((_, options, callback, error) => {
     fake.callback = callback;

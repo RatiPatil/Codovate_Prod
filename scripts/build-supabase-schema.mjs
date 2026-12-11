@@ -1,0 +1,12 @@
+// Pure generator. Does not connect to either service.
+import { writeFileSync } from 'node:fs';
+import { collections, children } from '../jobs-server/src/postgres/registry.mjs';
+const definitions=[...Object.entries(collections).map(([collection,table])=>({table,collection,pattern:`^${collection}/[^/]+$`})),
+  ...Object.entries(children).map(([route,[table]])=>{ const [root,child]=route.split('/');return {table,collection:`${root}/*/${child}`,pattern:`^${root}/[^/]+/${child}/[^/]+$`}; })];
+let sql=`-- Fresh Codovate application data. Firebase Auth accounts are never copied.\n-- JSONB preserves the existing field contracts and nested snapshots without losing types.\n-- Use the authenticated application server. These private tables are NOT browser APIs.\nCREATE SCHEMA IF NOT EXISTS codovate;\nREVOKE ALL ON SCHEMA codovate FROM PUBLIC, anon, authenticated;\nCREATE TABLE IF NOT EXISTS codovate.schema_migrations (version text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now());\n\n`;
+for(const {table,collection,pattern} of definitions) {
+  sql+=`-- Application collection: ${collection}\nCREATE TABLE IF NOT EXISTS codovate.${table} (\n  path text PRIMARY KEY CHECK (path ~ '${pattern}'),\n  collection_path text NOT NULL,\n  id text NOT NULL CHECK (length(id) BETWEEN 1 AND 300 AND position('/' in id)=0),\n  data jsonb NOT NULL CHECK (jsonb_typeof(data)='object'),\n  version bigint NOT NULL DEFAULT 1 CHECK (version > 0),\n  modified_at timestamptz NOT NULL DEFAULT clock_timestamp(),\n  CHECK (path = collection_path || '/' || id)\n);\nALTER TABLE codovate.${table} ENABLE ROW LEVEL SECURITY;\nREVOKE ALL ON codovate.${table} FROM PUBLIC, anon, authenticated;\nCREATE INDEX IF NOT EXISTS ${table}_collection_idx ON codovate.${table}(collection_path);\nCREATE INDEX IF NOT EXISTS ${table}_data_idx ON codovate.${table} USING gin(data jsonb_path_ops);\n\n`;
+}
+sql+=`-- Initial public counter counts Supabase profiles, not Firebase login accounts.\nINSERT INTO codovate.public_stats(path,collection_path,id,data)\nVALUES ('publicStats/community','publicStats','community',jsonb_build_object('registeredStudents',0,'updatedAt',jsonb_build_object('__codovateType','timestamp','milliseconds',floor(extract(epoch FROM now())*1000))))\nON CONFLICT(path) DO NOTHING;\n`;
+writeFileSync(new URL('../supabase/migrations/202612110001_fresh_application_data.sql',import.meta.url),sql);
+console.log(`Generated ${definitions.length} private PostgreSQL tables; no authentication users or Firestore records copied.`);

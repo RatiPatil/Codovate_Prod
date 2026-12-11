@@ -1,6 +1,6 @@
 import { normalizeStudyField, studyDomains } from "./studyFields";
 import { visibleSkills } from "./profileSkills";
-import { doc, runTransaction, serverTimestamp } from "firebase/firestore";
+import { doc, runTransaction, serverTimestamp } from "./dataStore";
 import { db } from "./firebase";
 import { validatedPublicProfile } from "./teamHubData";
 export const domains = [
@@ -57,7 +57,7 @@ export function approvedAvatar(value, verifiedPhotoUrl = "") {
   const host = new URL(photo).hostname;
   if (["avatars.githubusercontent.com", "lh3.googleusercontent.com"].includes(host)) return photo;
   // Uploaded input must be the photo already saved by the authenticated server.
-  // Firestore rules independently verify its owned UploadThing asset record.
+  // The authenticated server independently verifies its owned UploadThing asset record.
   return photo === verifiedPhotoUrl ? photo : "";
 }
 export function discoveryDraft(profile, user, saved) {

@@ -2,7 +2,7 @@ import { it, expect, vi, afterEach } from "vitest";
 import { renderHook, act, cleanup } from "@testing-library/react";
 const fake = vi.hoisted(() => ({ listeners: [] }));
 vi.mock("./firebase", () => ({ db: {} }));
-vi.mock("firebase/firestore", () => ({
+vi.mock("./dataStore", () => ({
   collection: (_db, path) => path,
   query: (...parts) => parts,
   where: (...x) => ({ where: x }),

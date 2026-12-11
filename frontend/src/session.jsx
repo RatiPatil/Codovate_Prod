@@ -5,7 +5,7 @@ import {
   onSnapshot,
   runTransaction,
   serverTimestamp,
-} from "firebase/firestore";
+} from "./dataStore";
 import { auth, db, configured } from "./firebase";
 import { SESSION_TIMEOUT_MS, withTimeout, sessionFailure } from "./authSupport";
 import { initialOnboarding } from "./onboardingContract";
@@ -55,6 +55,10 @@ export function SessionProvider({ children }) {
           );
           if (!active || current !== generation) return;
           setAdmin(token.claims.admin === true);
+          // Existing Firebase accounts also get a fresh application profile on
+          // first visit; this never creates or transfers authentication users.
+          await createProfile(next, next.displayName || "");
+          if (!active || current !== generation) return;
           profileTimer = setTimeout(() => {
             if (active && current === generation) {
               stopProfile();

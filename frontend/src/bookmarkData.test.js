@@ -1,8 +1,8 @@
 import { it, expect, vi } from "vitest";
 const mock = vi.hoisted(() => ({ set: vi.fn(), remove: vi.fn() }));
 vi.mock("./firebase", () => ({ db: {}, configured: true }));
-vi.mock("firebase/firestore", async () => ({
-  ...(await vi.importActual("firebase/firestore")),
+vi.mock("./dataStore", async () => ({
+  ...(await vi.importActual("./dataStore")),
   doc: (_, c, id) => `${c}/${id}`,
   setDoc: mock.set,
   deleteDoc: mock.remove,

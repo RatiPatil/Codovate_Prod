@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { collection, onSnapshot } from "firebase/firestore";
+import { collection, onSnapshot } from "./dataStore";
 import { db } from "./firebase";
 import { useSession } from "./session";
 const modules = [

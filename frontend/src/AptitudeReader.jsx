@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, getDoc, setDoc, serverTimestamp } from "./dataStore";
 import { useSession } from "./session";
 import { db } from "./firebase";
 import { withTimeout } from "./authSupport";
@@ -240,7 +240,7 @@ export function AptitudeReader({ lesson }) {
             notes privately.
           </p>
         ) : !db ? (
-          <p>Connect Firebase to save your learning record.</p>
+          <p>Connect your account and application database to save your learning record.</p>
         ) : (
           <>
             {loading ? (

@@ -1,11 +1,10 @@
 # Database migration audit
 
-Status: inventory completed. Owner selected Supabase PostgreSQL and Firebase Google authentication.
-Live migration is blocked pending a reachable destination connection and source administrator access.
-No live export, target write,
-cutover, authentication-provider change or deletion is part of this audit.
+Status: the owner subsequently selected a **fresh Supabase PostgreSQL application database**, retaining Firebase authentication accounts and UIDs. Existing Firestore records do not need to be exported. Source quota no longer blocks fresh setup.
 
-## Current dependencies
+The new schema and application data adapter are implemented; see [fresh setup and deployment](SUPABASE_DATA.md). Live schema application and API/Hosting deployment still require the authorized operator environment. The inventory below describes the former Firestore dependencies; production app reads/writes now use the PostgreSQL data gateway.
+
+## Original dependency inventory
 
 - 39 production frontend files directly import Firestore or Firebase Storage.
 - 48 executable document contracts exist, including nested document types.
@@ -24,7 +23,7 @@ applications and saved opportunities; jobs/company/applicant profiles and privat
 placement content/progress and learning resources; project library; notifications; study fields;
 admin directory, roles and aggregate counters.
 
-## Cutover acceptance requirements
+## Historical full-data migration checklist (not required for fresh setup)
 
 1. Create an authorized destination and store its secrets outside the repository/browser.
 2. Provision schemas, indexes, foreign keys and row/operation access policies.

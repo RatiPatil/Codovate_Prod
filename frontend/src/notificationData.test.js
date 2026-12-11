@@ -5,7 +5,7 @@ const mock = vi.hoisted(() => ({
   update: vi.fn(),
 }));
 vi.mock("./firebase", () => ({ db: {} }));
-vi.mock("firebase/firestore", () => ({
+vi.mock("./dataStore", () => ({
   collection: (_, n) => n,
   doc: (...a) => a.slice(-2).join("/"),
   serverTimestamp: () => "SERVER",

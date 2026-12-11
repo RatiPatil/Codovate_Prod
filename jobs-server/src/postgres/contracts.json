@@ -1,0 +1,4019 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codovate.in/schemas/firestore-v1.json",
+  "title": "Codovate Firestore document contracts",
+  "description": "Timestamp values are normalized to ISO 8601 for validation. Firebase Security Rules enforce live writes. Each $defs entry describes one collection document.",
+  "$defs": {
+    "users": {
+      "type": "object",
+      "required": [
+        "name",
+        "email",
+        "college",
+        "degree",
+        "graduationYear",
+        "city",
+        "bio",
+        "skills",
+        "portfolio",
+        "resumePath",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 320,
+          "anyOf": [
+            {
+              "const": ""
+            },
+            {
+              "format": "email"
+            }
+          ]
+        },
+        "college": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 180
+        },
+        "degree": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "graduationYear": {
+          "type": "string",
+          "pattern": "^(20[0-9]{2}|2100)?$"
+        },
+        "city": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "bio": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1500
+        },
+        "skills": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "pattern": "^[^\\r\\n]+$"
+          }
+        },
+        "portfolio": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^$|^https://.+"
+        },
+        "resumePath": {
+          "type": "string",
+          "pattern": "^$|^resumes/[^/]+/resume\\.pdf$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "resumeUrl": {
+          "anyOf": [
+            {
+              "const": ""
+            },
+            {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://[^ /]+",
+              "maxLength": 500
+            }
+          ]
+        },
+        "mobile": {
+          "type": "string",
+          "pattern": "^(\\+91[6-9][0-9]{9})?$"
+        },
+        "taluka": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "program": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "suggestedSkills": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "pattern": "^[^\\r\\n]+$"
+          }
+        },
+        "skillSuggestionsSource": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "discoveryEnabled": {
+          "const": false
+        },
+        "accountStatus": {
+          "enum": [
+            "",
+            "invited"
+          ]
+        },
+        "mobileVerified": {
+          "const": false
+        },
+        "importSource": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "careerPreferences": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "desiredRole",
+            "domain",
+            "experience",
+            "goals",
+            "seeking",
+            "availability",
+            "mode",
+            "yearOfStudy",
+            "justStarting"
+          ],
+          "properties": {
+            "desiredRole": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "domain": {
+              "enum": [
+                "",
+                "Web Development",
+                "AI/ML",
+                "Data Science",
+                "Cyber Security",
+                "Startups",
+                "Research",
+                "Hackathons",
+                "Other"
+              ]
+            },
+            "experience": {
+              "enum": [
+                "",
+                "Beginner",
+                "Intermediate",
+                "Advanced"
+              ]
+            },
+            "goals": {
+              "type": "array",
+              "maxItems": 6,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "Internships",
+                  "Jobs",
+                  "Hackathons",
+                  "Project collaboration",
+                  "Research",
+                  "Startups"
+                ]
+              }
+            },
+            "seeking": {
+              "type": "array",
+              "maxItems": 4,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "Hackathon Teammates",
+                  "Project Collaborators",
+                  "Startup Co-founders",
+                  "Research Partners"
+                ]
+              }
+            },
+            "availability": {
+              "enum": [
+                "Not sure yet",
+                "1-5 hours/week",
+                "6-10 hours/week",
+                "10+ hours/week"
+              ]
+            },
+            "mode": {
+              "enum": [
+                "Remote",
+                "On-site",
+                "Hybrid"
+              ]
+            },
+            "yearOfStudy": {
+              "enum": [
+                "",
+                "First year",
+                "Second year",
+                "Third year",
+                "Fourth year",
+                "Final year",
+                "Graduated",
+                "Other"
+              ]
+            },
+            "justStarting": {
+              "type": "boolean"
+            }
+          }
+        },
+        "onboarding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "status",
+            "step",
+            "startedAt",
+            "completedAt"
+          ],
+          "properties": {
+            "version": {
+              "const": 1
+            },
+            "status": {
+              "enum": [
+                "in-progress",
+                "completed"
+              ]
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            },
+            "startedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "completedAt": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "completed"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "step": {
+                    "const": 4
+                  },
+                  "completedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "completedAt": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "nameParts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "first",
+            "middle",
+            "last"
+          ],
+          "properties": {
+            "first": {
+              "type": "string",
+              "maxLength": 40,
+              "pattern": "^(?:[\\p{L}\\p{M}][\\p{L}\\p{M}'\u2019 .-]*|)$"
+            },
+            "middle": {
+              "type": "string",
+              "maxLength": 40,
+              "pattern": "^(?:[\\p{L}\\p{M}][\\p{L}\\p{M}'\u2019 .-]*|)$"
+            },
+            "last": {
+              "type": "string",
+              "maxLength": 40,
+              "pattern": "^(?:[\\p{L}\\p{M}][\\p{L}\\p{M}'\u2019 .-]*|)$"
+            }
+          }
+        },
+        "teammateCard": {
+          "$ref": "#/$defs/teammateCard"
+        },
+        "importAssignedDefaults": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "enum": [
+                "Web Development",
+                "AI/ML",
+                "Data Science",
+                "Cyber Security",
+                "Research",
+                "Startups",
+                "Hackathons"
+              ]
+            },
+            "experience": {
+              "enum": [
+                "Beginner",
+                "Intermediate",
+                "Advanced"
+              ]
+            },
+            "version": {
+              "const": "import-profile-defaults-v1"
+            },
+            "goals": {
+              "type": "array",
+              "maxItems": 6,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "Internships",
+                  "Jobs",
+                  "Hackathons",
+                  "Project collaboration",
+                  "Research",
+                  "Startups"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "photoAssetId": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(https://[^\\s]+)?$"
+        },
+        "bannerAssetId": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "bannerUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(https://[^\\s]+)?$"
+        },
+        "mediaVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "resumeId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "resumeProvider": {
+          "type": "string",
+          "enum": [
+            "uploadthing",
+            "link"
+          ]
+        },
+        "resumeVersion": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "resumeProvider": {
+                "const": "uploadthing"
+              }
+            },
+            "required": [
+              "resumeProvider"
+            ]
+          },
+          "then": {
+            "required": [
+              "resumeId",
+              "resumeUrl"
+            ],
+            "properties": {
+              "resumeId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "resumePath": {
+                "const": ""
+              },
+              "resumeUrl": {
+                "const": ""
+              }
+            }
+          }
+        }
+      ]
+    },
+    "opportunities": {
+      "type": "object",
+      "required": [
+        "title",
+        "organization",
+        "type",
+        "category",
+        "mode",
+        "location",
+        "duration",
+        "stipend",
+        "skills",
+        "deadline",
+        "closesAt",
+        "description",
+        "responsibilities",
+        "eligibility",
+        "status",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "type": {
+          "enum": [
+            "internship",
+            "job",
+            "competition",
+            "hackathon"
+          ]
+        },
+        "category": {
+          "enum": [
+            "Technology",
+            "Design",
+            "Marketing",
+            "Business",
+            "Finance",
+            "Other"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "Remote",
+            "On-site",
+            "Hybrid"
+          ]
+        },
+        "location": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 180
+        },
+        "duration": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 180
+        },
+        "stipend": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000000
+        },
+        "skills": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "pattern": "^[^\\r\\n]+$"
+          }
+        },
+        "deadline": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "closesAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 6000
+        },
+        "responsibilities": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 6000
+        },
+        "eligibility": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 6000
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "published",
+            "closed"
+          ]
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "applications": {
+      "type": "object",
+      "required": [
+        "studentId",
+        "opportunityId",
+        "opportunityTitle",
+        "organization",
+        "studentName",
+        "college",
+        "resumePath",
+        "coverNote",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "opportunityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "opportunityTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "college": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "resumePath": {
+          "type": "string",
+          "anyOf": [
+            {
+              "const": ""
+            },
+            {
+              "pattern": "^resumes/[^/]+/resume\\.pdf$"
+            }
+          ]
+        },
+        "coverNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "status": {
+          "enum": [
+            "submitted",
+            "under_review",
+            "shortlisted",
+            "selected",
+            "rejected"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "resumeUrl": {
+          "anyOf": [
+            {
+              "const": ""
+            },
+            {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://[^ /]+",
+              "maxLength": 500
+            }
+          ]
+        },
+        "resumeId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "resumeProvider": {
+          "type": "string",
+          "enum": [
+            "uploadthing",
+            "link"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "properties": {
+            "resumePath": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "required": [
+            "resumeUrl"
+          ],
+          "properties": {
+            "resumeUrl": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "required": [
+            "resumeId",
+            "resumeProvider",
+            "resumeUrl"
+          ],
+          "properties": {
+            "resumeId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "resumeProvider": {
+              "const": "uploadthing"
+            },
+            "resumePath": {
+              "const": ""
+            },
+            "resumeUrl": {
+              "const": ""
+            }
+          }
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "resumeProvider": {
+                "const": "uploadthing"
+              }
+            },
+            "required": [
+              "resumeProvider"
+            ]
+          },
+          "then": {
+            "required": [
+              "resumeId",
+              "resumeUrl"
+            ],
+            "properties": {
+              "resumeId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "resumePath": {
+                "const": ""
+              },
+              "resumeUrl": {
+                "const": ""
+              }
+            }
+          }
+        }
+      ]
+    },
+    "bookmarks": {
+      "type": "object",
+      "required": [
+        "studentId",
+        "opportunityId",
+        "title",
+        "organization",
+        "type",
+        "createdAt"
+      ],
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "opportunityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "type": {
+          "enum": [
+            "internship",
+            "job",
+            "competition",
+            "hackathon"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source": {
+          "enum": [
+            "external",
+            "directory"
+          ]
+        },
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^$|^https://[^ /]+.*$"
+        }
+      },
+      "additionalProperties": false,
+      "dependentRequired": {
+        "source": [
+          "sourceUrl"
+        ],
+        "sourceUrl": [
+          "source"
+        ]
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "external"
+              }
+            },
+            "required": [
+              "source"
+            ]
+          },
+          "then": {
+            "properties": {
+              "sourceUrl": {
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "directory"
+              }
+            },
+            "required": [
+              "source"
+            ]
+          },
+          "then": {
+            "properties": {
+              "type": {
+                "const": "hackathon"
+              },
+              "opportunityId": {
+                "pattern": "^directory-[A-Za-z0-9_-]+$"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "careerTasks": {
+      "type": "object",
+      "required": [
+        "studentId",
+        "title",
+        "note",
+        "dueDate",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "note": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "dueDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "status": {
+          "enum": [
+            "todo",
+            "done"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "resources": {
+      "type": "object",
+      "required": [
+        "title",
+        "description",
+        "url",
+        "category",
+        "status",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "format": "uri",
+          "pattern": "^https://[^ /]+"
+        },
+        "category": {
+          "enum": [
+            "Interview prep",
+            "Resume & portfolio",
+            "Technical skills",
+            "Career guidance"
+          ]
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "published"
+          ]
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "projects": {
+      "type": "object",
+      "required": [
+        "studentId",
+        "studentName",
+        "title",
+        "summary",
+        "category",
+        "skills",
+        "createdAt",
+        "updatedAt",
+        "visibility",
+        "moderation",
+        "repoUrl",
+        "demoUrl"
+      ],
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "studentName": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120,
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 2000,
+          "minLength": 1
+        },
+        "category": {
+          "enum": [
+            "Web & apps",
+            "AI & data",
+            "Design",
+            "Hardware",
+            "Social impact",
+            "Other"
+          ]
+        },
+        "skills": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[^\\r\\n]+$"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "visibility": {
+          "enum": [
+            "private",
+            "public"
+          ]
+        },
+        "moderation": {
+          "enum": [
+            "visible",
+            "hidden"
+          ]
+        },
+        "repoUrl": {
+          "anyOf": [
+            {
+              "const": ""
+            },
+            {
+              "type": "string",
+              "maxLength": 500,
+              "minLength": 1,
+              "format": "uri",
+              "pattern": "^https://[^ /]+"
+            }
+          ]
+        },
+        "demoUrl": {
+          "anyOf": [
+            {
+              "const": ""
+            },
+            {
+              "type": "string",
+              "maxLength": 500,
+              "minLength": 1,
+              "format": "uri",
+              "pattern": "^https://[^ /]+"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "teams": {
+      "type": "object",
+      "required": [
+        "studentId",
+        "studentName",
+        "title",
+        "summary",
+        "category",
+        "skills",
+        "createdAt",
+        "updatedAt",
+        "lookingFor",
+        "status"
+      ],
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "studentName": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120,
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 2000,
+          "minLength": 1
+        },
+        "category": {
+          "enum": [
+            "Web & apps",
+            "AI & data",
+            "Design",
+            "Hardware",
+            "Social impact",
+            "Other"
+          ]
+        },
+        "skills": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[^\\r\\n]+$"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lookingFor": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "open",
+            "closed",
+            "hidden"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "teamRequests": {
+      "type": "object",
+      "required": [
+        "studentId",
+        "studentName",
+        "ownerId",
+        "teamId",
+        "teamTitle",
+        "note",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "studentName": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "teamId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "teamTitle": {
+          "type": "string",
+          "maxLength": 120,
+          "minLength": 1
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000,
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "accepted",
+            "declined",
+            "withdrawn"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "mentorSessions": {
+      "type": "object",
+      "required": [
+        "startsAt",
+        "durationMinutes",
+        "format",
+        "location",
+        "createdAt",
+        "updatedAt",
+        "title",
+        "mentorName",
+        "topic",
+        "description",
+        "status",
+        "createdBy"
+      ],
+      "properties": {
+        "startsAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "minimum": 15,
+          "maximum": 120
+        },
+        "format": {
+          "enum": [
+            "Online",
+            "In person"
+          ]
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "mentorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "topic": {
+          "enum": [
+            "Interview practice",
+            "Career direction",
+            "Resume review",
+            "Project feedback",
+            "Team & hackathon guidance",
+            "Portfolio walkthrough"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "published",
+            "closed"
+          ]
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "mentorUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "mentorRole": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "mentorBio": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "outcome": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "preparation": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "expertise": {
+          "type": "array",
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "pattern": "^[^\\r\\n]+$"
+          }
+        },
+        "mentoringVersion": {
+          "const": 2
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "mentoringVersion"
+            ],
+            "properties": {
+              "status": {
+                "const": "published"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "mentorUid",
+              "mentorRole",
+              "mentorBio",
+              "outcome",
+              "expertise"
+            ],
+            "properties": {
+              "mentorUid": {
+                "type": "string",
+                "minLength": 1
+              },
+              "mentorRole": {
+                "type": "string",
+                "minLength": 1
+              },
+              "mentorBio": {
+                "type": "string",
+                "minLength": 1
+              },
+              "outcome": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expertise": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "mentorBookings": {
+      "type": "object",
+      "required": [
+        "startsAt",
+        "durationMinutes",
+        "format",
+        "location",
+        "createdAt",
+        "updatedAt",
+        "studentId",
+        "studentName",
+        "sessionId",
+        "sessionTitle",
+        "mentorName",
+        "note",
+        "status",
+        "meetingUrl"
+      ],
+      "properties": {
+        "startsAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "minimum": 15,
+          "maximum": 120
+        },
+        "format": {
+          "enum": [
+            "Online",
+            "In person"
+          ]
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sessionTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "mentorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "confirmed",
+            "declined",
+            "cancelled",
+            "completed"
+          ]
+        },
+        "meetingUrl": {
+          "anyOf": [
+            {
+              "const": ""
+            },
+            {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://[^ /]+",
+              "maxLength": 500
+            }
+          ]
+        },
+        "mentorUid": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "additionalProperties": false
+    },
+    "announcements": {
+      "type": "object",
+      "required": [
+        "title",
+        "body",
+        "category",
+        "status",
+        "link",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "category": {
+          "enum": [
+            "Platform news",
+            "Opportunities",
+            "Learning",
+            "Community"
+          ]
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "published"
+          ]
+        },
+        "link": {
+          "anyOf": [
+            {
+              "const": ""
+            },
+            {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://[^ /]+",
+              "maxLength": 500
+            }
+          ]
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "notifications": {
+      "type": "object",
+      "required": [
+        "studentId",
+        "title",
+        "body",
+        "link",
+        "read",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "link": {
+          "enum": [
+            "",
+            "/applications",
+            "/profile",
+            "/mentoring",
+            "/planner",
+            "/updates",
+            "/explore"
+          ]
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "placementContent": {
+      "type": "object",
+      "required": [
+        "parentId",
+        "title",
+        "summary",
+        "body",
+        "sourceUrl",
+        "createdBy",
+        "sectionId",
+        "kind",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "parentId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]*$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 140,
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 40000
+        },
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(https://[^ /]+.*)?$"
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "sectionId": {
+          "enum": [
+            "aptitude",
+            "business-analysis",
+            "cloud-computing",
+            "cold-email",
+            "cs-fundamentals",
+            "dsa",
+            "dbms",
+            "dsa-shared",
+            "placement",
+            "python-ai",
+            "resume-templates",
+            "complete-preparation",
+            "aptitude-roadmap",
+            "github-resources",
+            "youtube-playlists",
+            "civic-sense",
+            "final-year-projects",
+            "startup",
+            "hr-interviews",
+            "leetcode-resources",
+            "interview-150",
+            "documentation",
+            "career-portals",
+            "hackathons"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "folder",
+            "article"
+          ]
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "published"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sourceNote": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "level": {
+          "enum": [
+            "Foundation",
+            "Intermediate",
+            "Reference"
+          ]
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "practice": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": [
+              "prompt",
+              "options",
+              "answerIndex",
+              "explanation"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1500
+              },
+              "options": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              },
+              "answerIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "explanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "folder"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "body": {
+                "const": ""
+              },
+              "sourceUrl": {
+                "const": ""
+              },
+              "practice": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "article"
+              },
+              "status": {
+                "const": "published"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "body": {
+                "minLength": 1,
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "placementProgress": {
+      "type": "object",
+      "required": [
+        "studentId",
+        "lessonId",
+        "completed",
+        "bookmarked",
+        "note",
+        "practiceScore",
+        "practiceTotal",
+        "updatedAt"
+      ],
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "lessonId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "bookmarked": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "practiceScore": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "practiceTotal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "adminUsers": {
+      "type": "object",
+      "required": [
+        "uid",
+        "fullName",
+        "joinedAt",
+        "updatedAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "fullName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "publicStats": {
+      "type": "object",
+      "required": [
+        "registeredStudents",
+        "updatedAt"
+      ],
+      "properties": {
+        "registeredStudents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "memberProfiles": {
+      "type": "object",
+      "required": [
+        "uid",
+        "name",
+        "skills",
+        "updatedAt"
+      ],
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "skills": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "pattern": "^[^\\r\\n]+$"
+          }
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "details": {
+          "$ref": "#/$defs/discoveryDetails"
+        },
+        "suggestedSkills": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "importDefaults": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "enum": [
+                "Web Development",
+                "AI/ML",
+                "Data Science",
+                "Cyber Security",
+                "Research",
+                "Startups",
+                "Hackathons"
+              ]
+            },
+            "experience": {
+              "enum": [
+                "Beginner",
+                "Intermediate",
+                "Advanced"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "connections": {
+      "type": "object",
+      "required": [
+        "fromId",
+        "toId",
+        "status",
+        "blockedBy",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "fromId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "toId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "accepted",
+            "declined",
+            "withdrawn",
+            "blocked"
+          ]
+        },
+        "blockedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "conversations": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "connectionId",
+            "members",
+            "createdAt"
+          ],
+          "properties": {
+            "kind": {
+              "const": "direct"
+            },
+            "connectionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 257
+            },
+            "members": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "title",
+            "ownerId",
+            "members",
+            "status",
+            "createdAt",
+            "updatedAt"
+          ],
+          "properties": {
+            "kind": {
+              "const": "group"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "ownerId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "members": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "status": {
+              "enum": [
+                "active",
+                "archived"
+              ]
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "teamId",
+            "createdAt"
+          ],
+          "properties": {
+            "kind": {
+              "const": "team"
+            },
+            "teamId": {
+              "type": "string",
+              "maxLength": 128,
+              "minLength": 1
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "groupInvites": {
+      "type": "object",
+      "required": [
+        "groupId",
+        "ownerId",
+        "studentId",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "groupId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "accepted",
+            "declined",
+            "revoked"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "chatMessages": {
+      "type": "object",
+      "required": [
+        "senderId",
+        "senderName",
+        "text",
+        "createdAt"
+      ],
+      "properties": {
+        "senderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "discoveryDetails": {
+      "type": "object",
+      "required": [
+        "desiredRole",
+        "domain",
+        "experience",
+        "college",
+        "year",
+        "location",
+        "photoUrl",
+        "achievements",
+        "seeking",
+        "passions"
+      ],
+      "properties": {
+        "desiredRole": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "domain": {
+          "enum": [
+            "",
+            "Web Development",
+            "AI/ML",
+            "Data Science",
+            "Cyber Security",
+            "Startups",
+            "Research",
+            "Hackathons",
+            "Other"
+          ]
+        },
+        "experience": {
+          "enum": [
+            "",
+            "Beginner",
+            "Intermediate",
+            "Advanced"
+          ]
+        },
+        "college": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "year": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^$|^https://(avatars[.]githubusercontent[.]com|lh3[.]googleusercontent[.]com|[A-Za-z0-9-]+[.]ufs[.]sh|utfs[.]io)/.*$"
+        },
+        "achievements": {
+          "type": "array",
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[^\\r\\n]+$"
+          }
+        },
+        "seeking": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 6,
+          "items": {
+            "enum": [
+              "Hackathon Teammates",
+              "Project Collaborators",
+              "Startup Co-founders",
+              "Research Partners"
+            ]
+          }
+        },
+        "passions": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 6,
+          "items": {
+            "enum": [
+              "AI Products",
+              "Hackathons",
+              "Open Source",
+              "Research",
+              "Entrepreneurship",
+              "Community Projects"
+            ]
+          }
+        },
+        "degree": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "fieldOfStudy": {
+          "type": "string",
+          "maxLength": 180
+        }
+      },
+      "additionalProperties": false
+    },
+    "discoveryPreferences": {
+      "type": "object",
+      "required": [
+        "uid",
+        "details",
+        "shareDetails",
+        "updatedAt"
+      ],
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "details": {
+          "$ref": "#/$defs/discoveryDetails"
+        },
+        "shareDetails": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "discoverable": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "discoveryDismissals": {
+      "type": "object",
+      "required": [
+        "studentId",
+        "peerId",
+        "dismissed",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "peerId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "dismissed": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "projectTeamSnapshot": {
+      "type": "object",
+      "required": [
+        "ownerId",
+        "title",
+        "description",
+        "requiredSkills",
+        "capacity",
+        "recruitment",
+        "lifecycle",
+        "members",
+        "roles",
+        "version"
+      ],
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000,
+          "minLength": 1
+        },
+        "requiredSkills": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[^\\r\\n]+$"
+          }
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 12
+        },
+        "recruitment": {
+          "enum": [
+            "open",
+            "recruiting",
+            "closed"
+          ]
+        },
+        "lifecycle": {
+          "enum": [
+            "active",
+            "archived"
+          ]
+        },
+        "members": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1
+          }
+        },
+        "roles": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 12,
+          "additionalProperties": {
+            "enum": [
+              "leader",
+              "member",
+              "mentor"
+            ]
+          }
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "projectTeams": {
+      "type": "object",
+      "required": [
+        "ownerId",
+        "title",
+        "description",
+        "requiredSkills",
+        "capacity",
+        "recruitment",
+        "lifecycle",
+        "members",
+        "roles",
+        "version",
+        "historyId",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000,
+          "minLength": 1
+        },
+        "requiredSkills": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[^\\r\\n]+$"
+          }
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 12
+        },
+        "recruitment": {
+          "enum": [
+            "open",
+            "recruiting",
+            "closed"
+          ]
+        },
+        "lifecycle": {
+          "enum": [
+            "active",
+            "archived"
+          ]
+        },
+        "members": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1
+          }
+        },
+        "roles": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 12,
+          "additionalProperties": {
+            "enum": [
+              "leader",
+              "member",
+              "mentor"
+            ]
+          }
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "historyId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "projectTeamHistory": {
+      "type": "object",
+      "required": [
+        "teamId",
+        "actorId",
+        "snapshot",
+        "createdAt"
+      ],
+      "properties": {
+        "teamId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "actorId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "snapshot": {
+          "$ref": "#/$defs/projectTeamSnapshot"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "teamListings": {
+      "type": "object",
+      "required": [
+        "teamId",
+        "ownerId",
+        "title",
+        "description",
+        "requiredSkills",
+        "capacity",
+        "memberCount",
+        "recruitment",
+        "lifecycle",
+        "version",
+        "updatedAt"
+      ],
+      "properties": {
+        "teamId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000,
+          "minLength": 1
+        },
+        "requiredSkills": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[^\\r\\n]+$"
+          }
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 12
+        },
+        "memberCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "recruitment": {
+          "enum": [
+            "open",
+            "recruiting",
+            "closed"
+          ]
+        },
+        "lifecycle": {
+          "enum": [
+            "active",
+            "archived"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "projectTeamInvites": {
+      "type": "object",
+      "required": [
+        "teamId",
+        "ownerId",
+        "studentId",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "teamId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "studentId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "accepted",
+            "declined",
+            "revoked"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "projectTeamRequests": {
+      "type": "object",
+      "required": [
+        "teamId",
+        "ownerId",
+        "studentId",
+        "status",
+        "createdAt",
+        "updatedAt",
+        "note"
+      ],
+      "properties": {
+        "teamId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "studentId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "accepted",
+            "declined",
+            "withdrawn"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000,
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "teammateCard": {
+      "type": "object",
+      "required": [
+        "photoUrl",
+        "achievements",
+        "passions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^$|^https://(avatars[.]githubusercontent[.]com|lh3[.]googleusercontent[.]com|[A-Za-z0-9-]+[.]ufs[.]sh|utfs[.]io)/.*$"
+        },
+        "achievements": {
+          "type": "array",
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[^\\r\\n]+$"
+          }
+        },
+        "passions": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 6,
+          "items": {
+            "enum": [
+              "AI Products",
+              "Hackathons",
+              "Open Source",
+              "Research",
+              "Entrepreneurship",
+              "Community Projects"
+            ]
+          }
+        }
+      }
+    },
+    "projectTeamTasks": {
+      "type": "object",
+      "required": [
+        "title",
+        "description",
+        "assigneeId",
+        "dueDate",
+        "status",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^[^\\r\\n]+$"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "assigneeId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "dueDate": {
+          "anyOf": [
+            {
+              "const": ""
+            },
+            {
+              "type": "string",
+              "format": "date"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "todo",
+            "doing",
+            "done"
+          ]
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "teammateShortlists": {
+      "type": "object",
+      "required": [
+        "studentId",
+        "peerId",
+        "saved",
+        "createdAt",
+        "updatedAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "peerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "saved": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "conversationTyping": {
+      "type": "object",
+      "required": [
+        "uid",
+        "active",
+        "updatedAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "conversationReadReceipts": {
+      "type": "object",
+      "required": [
+        "uid",
+        "lastMessageId",
+        "lastReadAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "lastMessageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "lastReadAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "mobileSharing": {
+      "type": "object",
+      "required": [
+        "uid",
+        "mobile",
+        "visibility",
+        "updatedAt"
+      ],
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "mobile": {
+          "type": "string",
+          "pattern": "^\\+91[0-9]{10}$"
+        },
+        "visibility": {
+          "enum": [
+            "only_me",
+            "none",
+            "everyone",
+            "connections"
+          ]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "projectLibrary": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "sourceTitle",
+        "section",
+        "summary",
+        "skills",
+        "sourceUrl",
+        "sourceKind",
+        "notice",
+        "status",
+        "sourceDocument",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^fyp-[a-f0-9]{20}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "sourceTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "section": {
+          "enum": [
+            "Java",
+            "Core Java",
+            "Python",
+            "React",
+            "Full stack",
+            "Data science",
+            "C++",
+            "Machine learning",
+            "AI & machine learning",
+            "IoT",
+            "Blockchain",
+            "Language technology",
+            "EdTech",
+            "HealthTech",
+            "Python & Django collections",
+            "Deep learning collections",
+            "NLP collections",
+            "Computer vision collections",
+            "ML engineering collections",
+            "AI & ML collections",
+            "Geospatial projects"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "skills": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "sourceUrl": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "format": "uri",
+              "maxLength": 1000,
+              "pattern": "^https://(github\\.com|www\\.interviewbit\\.com|data-flair\\.training|www\\.kdnuggets\\.com|notebooks\\.quantumstat\\.com|datasets\\.quantumstat\\.com|projectworlds\\.in|1000projects\\.org)/.*$"
+            }
+          ]
+        },
+        "sourceKind": {
+          "enum": [
+            "repository",
+            "collection",
+            "article",
+            "idea"
+          ]
+        },
+        "notice": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "status": {
+          "enum": [
+            "published",
+            "hidden"
+          ]
+        },
+        "sourceDocument": {
+          "enum": [
+            "Final Year Projects.docx",
+            "500 + AI,ML Projects with Source Code.pdf"
+          ]
+        },
+        "sortOrder": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sourceEntry": {
+          "type": "integer",
+          "minimum": 31,
+          "maximum": 63
+        },
+        "originalSourceUrl": {
+          "type": "string",
+          "pattern": "^https://bit[.]ly/[A-Za-z0-9]+$",
+          "maxLength": 100
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "sourceKind": {
+                "const": "idea"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sourceUrl": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "sourceUrl": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sourceDocument": {
+                "const": "500 + AI,ML Projects with Source Code.pdf"
+              }
+            },
+            "required": [
+              "sourceDocument"
+            ]
+          },
+          "then": {
+            "required": [
+              "sourceEntry",
+              "originalSourceUrl"
+            ],
+            "properties": {
+              "sourceKind": {
+                "const": "collection"
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "sourceEntry"
+                  ]
+                },
+                {
+                  "required": [
+                    "originalSourceUrl"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "mentorWorkspaces": {
+      "type": "object",
+      "required": [
+        "bookingId",
+        "studentId",
+        "preparation",
+        "plan",
+        "completedActions",
+        "rating",
+        "reflection",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "bookingId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 260
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "preparation": {
+          "type": "object",
+          "required": [
+            "goal",
+            "context",
+            "artifactUrl"
+          ],
+          "properties": {
+            "goal": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "context": {
+              "type": "string",
+              "maxLength": 1500
+            },
+            "artifactUrl": {
+              "type": "string",
+              "maxLength": 500,
+              "pattern": "^$|^https://[^ /]+.*$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "plan": {
+          "type": "object",
+          "required": [
+            "summary",
+            "actions"
+          ],
+          "properties": {
+            "summary": {
+              "type": "string",
+              "maxLength": 1500
+            },
+            "actions": {
+              "type": "array",
+              "maxItems": 3,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "completedActions": {
+          "type": "array",
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          }
+        },
+        "rating": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "reflection": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "mentorMessages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "senderId",
+        "senderRole",
+        "text",
+        "createdAt"
+      ],
+      "properties": {
+        "senderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "senderRole": {
+          "enum": [
+            "student",
+            "mentor",
+            "coordinator"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "jobEmployerProfiles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uid",
+        "companyName",
+        "headline",
+        "website",
+        "location",
+        "description",
+        "logoAssetId",
+        "bannerAssetId",
+        "logoUrl",
+        "bannerUrl",
+        "complete",
+        "version",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "companyName": {
+          "type": "string",
+          "maxLength": 150,
+          "minLength": 2
+        },
+        "headline": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "website": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(https://[^\\s]+)?$"
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 2
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 6000,
+          "minLength": 20
+        },
+        "logoAssetId": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "bannerAssetId": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^(https://[^\\s]+)?$"
+        },
+        "bannerUrl": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^(https://[^\\s]+)?$"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "jobApplicantProfiles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uid",
+        "fullName",
+        "headline",
+        "location",
+        "bio",
+        "skills",
+        "portfolio",
+        "experience",
+        "education",
+        "avatarAssetId",
+        "avatarUrl",
+        "resumeId",
+        "version",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "fullName": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 2
+        },
+        "headline": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "skills": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1
+          }
+        },
+        "portfolio": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(https://[^\\s]+)?$"
+        },
+        "experience": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "education": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "avatarAssetId": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^(https://[^\\s]+)?$"
+        },
+        "resumeId": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "jobPosts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ownerId",
+        "companyName",
+        "logoUrl",
+        "title",
+        "titleSearch",
+        "location",
+        "locationSearch",
+        "mode",
+        "employmentType",
+        "experienceLevel",
+        "skills",
+        "salaryMin",
+        "salaryMax",
+        "description",
+        "responsibilities",
+        "requirements",
+        "deadline",
+        "status",
+        "closesAt",
+        "version",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "companyName": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 1
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^(https://[^\\s]+)?$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 3
+        },
+        "titleSearch": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 1
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 2
+        },
+        "locationSearch": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 1
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "Remote",
+            "On-site",
+            "Hybrid"
+          ]
+        },
+        "employmentType": {
+          "type": "string",
+          "enum": [
+            "Full-time",
+            "Part-time",
+            "Contract"
+          ]
+        },
+        "experienceLevel": {
+          "type": "string",
+          "enum": [
+            "Entry",
+            "Mid",
+            "Senior"
+          ]
+        },
+        "skills": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1
+          }
+        },
+        "salaryMin": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "salaryMax": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 12000,
+          "minLength": 30
+        },
+        "responsibilities": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "requirements": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "deadline": {
+          "type": "string",
+          "format": "date"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "published",
+            "closed",
+            "archived"
+          ]
+        },
+        "closesAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "jobApplications": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "applicantId",
+        "employerId",
+        "jobId",
+        "jobTitle",
+        "companyName",
+        "applicantName",
+        "headline",
+        "location",
+        "skills",
+        "resumeId",
+        "coverNote",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "applicantId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "employerId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "jobId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "jobTitle": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 1
+        },
+        "companyName": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 1
+        },
+        "applicantName": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "headline": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "skills": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1
+          }
+        },
+        "resumeId": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "coverNote": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "submitted",
+            "under_review",
+            "shortlisted",
+            "selected",
+            "rejected",
+            "withdrawn"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "jobResumes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ownerId",
+        "assetId",
+        "fileKey",
+        "fileName",
+        "size",
+        "contentType",
+        "createdAt"
+      ],
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "assetId": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "fileKey": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "fileName": {
+          "type": "string",
+          "maxLength": 255,
+          "minLength": 1
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5242880
+        },
+        "contentType": {
+          "const": "application/pdf"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "jobUploadAssets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ownerId",
+        "kind",
+        "key",
+        "name",
+        "size",
+        "contentType",
+        "createdAt"
+      ],
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "employerLogo",
+            "employerBanner",
+            "applicantAvatar",
+            "resume",
+            "profileAvatar",
+            "profileBanner"
+          ]
+        },
+        "key": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 255,
+          "minLength": 1
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "contentType": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^(https://[^\\s]+)?$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "boundTo": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "resume"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "url"
+              ]
+            },
+            "properties": {
+              "contentType": {
+                "const": "application/pdf"
+              },
+              "size": {
+                "type": "integer",
+                "maximum": 5242880
+              }
+            }
+          },
+          "else": {
+            "required": [
+              "url"
+            ],
+            "properties": {
+              "contentType": {
+                "type": "string",
+                "enum": [
+                  "image/jpeg",
+                  "image/png",
+                  "image/webp"
+                ]
+              },
+              "size": {
+                "type": "integer",
+                "maximum": 4194304
+              }
+            }
+          }
+        }
+      ]
+    },
+    "jobBookmarks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "applicantId",
+        "jobId",
+        "title",
+        "companyName",
+        "location",
+        "mode",
+        "createdAt"
+      ],
+      "properties": {
+        "applicantId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "jobId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 1
+        },
+        "companyName": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 1
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "Remote",
+            "On-site",
+            "Hybrid"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "jobRateLimits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "windowStart",
+        "count",
+        "updatedAt"
+      ],
+      "properties": {
+        "windowStart": {
+          "type": "number",
+          "minimum": 0
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

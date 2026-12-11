@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 const state = vi.hoisted(() => ({ data: null, save: vi.fn(), stop: vi.fn() }));
 vi.mock("./firebase", () => ({ db: {} }));
-vi.mock("firebase/firestore", () => ({
+vi.mock("./dataStore", () => ({
   doc: (_, c, id) => `${c}/${id}`,
   onSnapshot: (_, fn) => {
     fn({ exists: () => !!state.data, data: () => state.data });

@@ -320,7 +320,7 @@ function MentoringScreen({ manage }) {
       <Feedback action={action} />
       {!configured && (
         <p className="notice">
-          Connect Firebase to browse and request mentor sessions.
+          Connect your account and application database to browse and request mentor sessions.
         </p>
       )}
       {editor && manage && (
@@ -909,7 +909,7 @@ export function Updates({ manage = false }) {
         </form>
       )}
       {!configured && (
-        <p className="notice">Connect Firebase to read platform updates.</p>
+        <p className="notice">Connect your account and application database to read platform updates.</p>
       )}
       <div
         className="type-tabs growth-tabs"

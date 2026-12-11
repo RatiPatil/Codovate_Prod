@@ -31,7 +31,7 @@ vi.mock("./StudyFieldAdmin", async () => {
 vi.mock("./Community", () => ({
   Teams: () => <div>Recruiting teams module</div>,
 }));
-vi.mock("firebase/firestore", () => ({
+vi.mock("./dataStore", () => ({
   doc: (_db, ...p) => p.join("/"),
   onSnapshot: (path, options, next) => {
     const fn = typeof options === "function" ? options : next;
