@@ -9,6 +9,8 @@ import { runtimeStore, DataError } from './postgres/store.mjs';
 import { dataGateway } from './postgres/gateway.mjs';
 import { executeJobsCommand, authorizeResumeDownload, validateResumeDownloadRequest, JobsError } from './core.mjs';
 import { makeUploadsApp } from './uploads.mjs';
+import { standaloneConfiguration, startupDiagnostics, readinessDiagnostic } from './startup-config.mjs';
+export { renderCallbackUrl } from './startup-config.mjs';
 export function createHttpServer({db,auth,uploadToken,callbackUrl,origins=['https://codovate.in','https://www.codovate.in'],isDev=false}) {
   const app=express();app.disable('x-powered-by');
   app.use((req,res,next)=>{
@@ -58,7 +60,7 @@ export function createHttpServer({db,auth,uploadToken,callbackUrl,origins=['http
     const signed=await new UTApi({token:uploadToken}).generateSignedURL(key,{expiresIn:120});
     return {url:signed.ufsUrl,expiresIn:120};
   });
-  let readiness, readinessAt=0;
+  let readiness, readinessAt=0, lastReadinessLog=0;
   app.get('/health',async(_req,res)=>{
     try {
       // Render also probes this route. Cache/coalesce checks without exposing
@@ -69,8 +71,12 @@ export function createHttpServer({db,auth,uploadToken,callbackUrl,origins=['http
       }
       await readiness;
       res.json({service:'codovate-application-api',apiVersion:1,ready:true});
-    } catch {
+    } catch(error) {
       readiness=null;
+      if(Date.now()-lastReadinessLog>60000) {
+        lastReadinessLog=Date.now();
+        console.error(`PostgreSQL readiness: ${readinessDiagnostic(error)}`);
+      }
       res.status(503).json({service:'codovate-application-api',apiVersion:1,ready:false});
     }
   });
@@ -78,24 +84,27 @@ export function createHttpServer({db,auth,uploadToken,callbackUrl,origins=['http
   app.use((_req,res)=>res.status(404).json({error:{code:'not-found',message:'Route not found.'}}));
   return app;
 }
-export function renderCallbackUrl(env) {
-  const value=env.JOBS_UPLOAD_CALLBACK_URL || (env.RENDER_EXTERNAL_URL ? `${env.RENDER_EXTERNAL_URL.replace(/\/$/,'')}/api/jobs-uploads` : '');
-  let url;
-  try {url=new URL(value);} catch {throw new Error('Configure the public upload callback URL.');}
-  if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||url.pathname!=='/api/jobs-uploads') throw new Error('Configure an HTTPS upload callback URL ending in /api/jobs-uploads.');
-  return url.href;
-}
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url) {
+  let stage='configuration';
   try {
-    const config=process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-    if(process.env.RENDER && (!config||!process.env.UPLOADTHING_TOKEN)) throw new Error('Missing server secrets.');
-    const firebase=getApps()[0]||initializeApp({projectId:process.env.FIREBASE_PROJECT_ID||'codovate-dev',...(config?{credential:cert(JSON.parse(config))}:{})});
-    const server=createHttpServer({db:runtimeStore(process.env.CODOVATE_POSTGRES_CONFIG),auth:getAuth(firebase),uploadToken:process.env.UPLOADTHING_TOKEN,
-      callbackUrl:renderCallbackUrl(process.env),origins:(process.env.ALLOWED_ORIGINS||'https://codovate.in,https://www.codovate.in').split(',').map(origin=>origin.trim()).filter(Boolean)});
-    server.listen(Number(process.env.PORT||3001),'0.0.0.0');
-  } catch {
-    // A JSON parser/provider exception can echo part of an environment secret.
-    console.error('The API could not start. Check the PostgreSQL, Firebase service-account, UploadThing and callback URL settings in the server environment.');
+    const settings=standaloneConfiguration(process.env);
+    stage='firebase';
+    const firebase=getApps()[0]||initializeApp({projectId:settings.firebaseProjectId,...(settings.account?{credential:cert(settings.account)}:{})});
+    const auth=getAuth(firebase);
+    stage='postgres';
+    const db=runtimeStore(settings.postgresConfig);
+    stage='uploads';
+    const app=createHttpServer({db,auth,uploadToken:settings.uploadToken,callbackUrl:settings.callbackUrl,origins:settings.origins});
+    stage='listen';
+    const server=app.listen(settings.port,'0.0.0.0',()=>console.log('Codovate API listening. PostgreSQL readiness is checked at /health.'));
+    server.on('error',error=>{
+      console.error('The API could not start.');
+      for(const diagnostic of startupDiagnostics(error,'listen'))console.error(`Configuration: ${diagnostic}`);
+      process.exitCode=1;
+    });
+  } catch(error) {
+    console.error('The API could not start.');
+    for(const diagnostic of startupDiagnostics(error,stage))console.error(`Configuration: ${diagnostic}`);
     process.exitCode=1;
   }
 }

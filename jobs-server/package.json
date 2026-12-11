@@ -9,7 +9,7 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "check": "node --check src/index.mjs && node --check src/core.mjs && node --check src/uploads.mjs && node --check src/postgres/gateway.mjs && node --check src/postgres/policies.mjs && node --check src/http-server.mjs",
+    "check": "node --check src/index.mjs && node --check src/core.mjs && node --check src/uploads.mjs && node --check src/postgres/gateway.mjs && node --check src/postgres/policies.mjs && node --check src/http-server.mjs && node --check src/startup-config.mjs",
     "start": "node src/http-server.mjs"
   },
   "dependencies": {

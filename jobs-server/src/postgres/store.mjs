@@ -7,8 +7,9 @@ export class DataError extends Error {
 export function databaseConfig(value) {
   let config;
   try { config = JSON.parse(value); } catch { throw new DataError('failed-precondition', 'Configure the PostgreSQL server secret.'); }
+  if (!config || typeof config !== 'object' || Array.isArray(config)) throw new DataError('failed-precondition', 'Check the PostgreSQL server configuration.');
   const { host, user, password, database = 'postgres', port = 5432, ca } = config;
-  if (!/^(?:[a-z0-9-]+\.pooler\.supabase\.com|db\.[a-z0-9]+\.supabase\.co)$/.test(host || '') || !user || !password || ![5432,6543].includes(Number(port)))
+  if (typeof host !== 'string' || !/^(?:[a-z0-9-]+\.pooler\.supabase\.com|db\.[a-z0-9]+\.supabase\.co)$/.test(host) || typeof user !== 'string' || !user || typeof password !== 'string' || !password || typeof database !== 'string' || !database || !['string','number'].includes(typeof port) || ![5432,6543].includes(Number(port)) || ca !== undefined && typeof ca !== 'string')
     throw new DataError('failed-precondition', 'Check the PostgreSQL server configuration.');
   return { host, user, password, database, port: Number(port), max: 5, connectionTimeoutMillis: 10000,
     idleTimeoutMillis: 30000, statement_timeout: 15000, ssl: { rejectUnauthorized: true, ...(ca ? { ca } : {}) } };

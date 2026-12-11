@@ -66,3 +66,11 @@ Firebase Hosting is a separate service from Authentication. Hosting deployment m
 Sign in with an existing Google/Firebase account, complete its fresh application profile, and verify a connection request, team join and message between two accounts. Confirm new records in Supabase's `codovate` tables. Verify that photos/banners and private PDF upload/download succeed with UploadThing. The live deployment is not complete until the service, Hosting release and these authenticated checks pass.
 
 The coding workspace has no Render account, server secrets or live Firebase Admin credentials. The Blueprint and tooling can be prepared and tested here; entering secrets and starting the service must occur in the owner's Render account. The public service URL can be shared for verification; passwords, private keys and tokens must remain private.
+
+## When Render says the API could not start
+
+Deploy the latest commit. Startup logs now include safe lines beginning `Configuration:` which identify every missing or invalid setting without printing its value. In Render **Environment**, each setting's Value must contain only the value after `=` from the local private file: paste the complete JSON object for the PostgreSQL/Firebase settings, not a local filename, the entire `KEY=value` assignment, Markdown fences, or extra surrounding quotes.
+
+`FIREBASE_SERVICE_ACCOUNT_JSON` requires the downloaded service-account file, including its private key; Firebase browser config and Supabase publishable keys are different settings. `UPLOADTHING_TOKEN` requires the full UploadThing v7 server token, not an older standalone `sk_` API key. The callback uses Render's automatic public URL; an explicit callback must be HTTPS and end in `/api/jobs-uploads`.
+
+If the server starts but `/health` returns 503, logs beginning `PostgreSQL readiness:` distinguish authentication, TLS, network and missing-schema failures. Share only these diagnostic lines for troubleshooting. Keep private values, JSON files, passwords and tokens in the operator PC/Render environment.
